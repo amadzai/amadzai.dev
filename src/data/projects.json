@@ -10,14 +10,14 @@
     "cover": "../assets/covers/think-fast-jev.jpg"
   },
   {
-    "id": "gambit",
+    "id": "life-here",
     "order": 2,
-    "name": "gambit",
-    "description": "AI launchpad that tokenizes chess agents, making market cap their ELO.",
-    "stack": ["TypeScript", "NestJS", "Next.js", "Solidity"],
-    "source": "https://github.com/amadzai/gambit",
-    "corner": "blue",
-    "cover": "../assets/covers/gambit.jpg"
+    "name": "life, here",
+    "description": "Backend and AWS infrastructure for Sunway Property's Life, Here campaign site.",
+    "stack": ["Python", "Django"],
+    "site": "https://lifehere.sunwayproperty.com/",
+    "corner": "ink",
+    "cover": "../assets/covers/life-here.jpg"
   },
   {
     "id": "bytesize",
@@ -31,14 +31,13 @@
     "cover": "../assets/covers/bytesize.jpg"
   },
   {
-    "id": "syamad-wedding-invitation",
+    "id": "gambit",
     "order": 4,
-    "name": "wedding",
-    "description": "My wedding invitation website, with flowing animations and floral designs.",
-    "stack": ["TypeScript", "React"],
-    "site": "https://amadsya.love/",
-    "source": "https://github.com/amadzai/syamad-wedding-invitation",
-    "corner": "ink",
-    "cover": "../assets/covers/wedding.jpg"
+    "name": "gambit",
+    "description": "AI launchpad that tokenizes chess agents, making market cap their ELO.",
+    "stack": ["TypeScript", "NestJS", "Next.js", "Solidity"],
+    "source": "https://github.com/amadzai/gambit",
+    "corner": "blue",
+    "cover": "../assets/covers/gambit.jpg"
   }
 ]

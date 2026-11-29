@@ -11,9 +11,9 @@ test("shows each Project card in order with its description and stack", async ({
 
   await expect(cards(page)).toHaveText([
     /think fast jev\s+A benchmark of decision models against LLMs on crypto market questions\.\s+Python/,
-    /gambit\s+AI launchpad that tokenizes chess agents, making market cap their ELO\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
+    /life, here\s+Backend and AWS infrastructure for Sunway Property's Life, Here campaign site\.\s+Python\s+Django/,
     /bytesize\s+A self-hosted URL shortener with fast redirects and visit analytics by location\.\s+Ruby\s+Rails\s+TypeScript\s+React/,
-    /wedding\s+My wedding invitation website, with flowing animations and floral designs\.\s+TypeScript\s+React/,
+    /gambit\s+AI launchpad that tokenizes chess agents, making market cap their ELO\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
   ]);
 });
 
@@ -96,7 +96,7 @@ for (const width of [1280, 375]) {
   });
 }
 
-test("opens a Project's source from a click anywhere on its card above the links", async ({
+test("opens a Project's source, or its site when the code is private, from a click anywhere on its card above the links", async ({
   page,
 }) => {
   await page.goto("/");
@@ -117,6 +117,7 @@ test("opens a Project's source from a click anywhere on its card above the links
 
   for (const [card, source] of [
     [0, "https://github.com/amadzai/think-fast-jev"],
+    [1, "https://lifehere.sunwayproperty.com/"],
     [2, "https://github.com/amadzai/bytesize"],
   ] as const) {
     await cards(page).nth(card).scrollIntoViewIfNeeded();
@@ -146,7 +147,7 @@ test("shows the cards in two columns, stacked in one on phones", async ({
   expect(new Set(await boxes()).size).toBe(1);
 });
 
-test("links each Project to its source, and to its live site when it has one", async ({
+test("links each Project to its source when public, and to its live site when it has one", async ({
   page,
 }) => {
   await page.goto("/");
@@ -161,16 +162,16 @@ test("links each Project to its source, and to its live site when it has one", a
   expect(await links(0)).toEqual([
     ["GitHub", "https://github.com/amadzai/think-fast-jev"],
   ]);
+  // Private code: the card links to its site only.
   expect(await links(1)).toEqual([
-    ["GitHub", "https://github.com/amadzai/gambit"],
+    ["Live site", "https://lifehere.sunwayproperty.com/"],
   ]);
   expect(await links(2)).toEqual([
     ["Live site", "https://app.bytesize.now/"],
     ["GitHub", "https://github.com/amadzai/bytesize"],
   ]);
   expect(await links(3)).toEqual([
-    ["Live site", "https://amadsya.love/"],
-    ["GitHub", "https://github.com/amadzai/syamad-wedding-invitation"],
+    ["GitHub", "https://github.com/amadzai/gambit"],
   ]);
 });
 

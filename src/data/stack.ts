@@ -1,4 +1,5 @@
 import {
+  siDjango,
   siNestjs,
   siNextdotjs,
   siPython,
@@ -24,6 +25,7 @@ export const stackColours = {
   Python: { ...pill(siPython), colour: "var(--color-yellow)" },
   TypeScript: { ...pill(siTypescript), colour: "var(--color-blue)" },
   NestJS: pill(siNestjs),
+  Django: pill(siDjango),
   "Next.js": pill(siNextdotjs),
   Solidity: pill(siSolidity),
   // The site red, a little redder.

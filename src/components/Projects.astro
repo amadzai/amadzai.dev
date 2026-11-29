@@ -58,9 +58,9 @@ const COVER_SIZES =
             </>
           ))}
         </ul>
-        {/* Makes the card above the links open the source. Hidden from keyboards and screen readers, which already get the GitHub link. */}
+        {/* Makes the card above the links open the source, or the site when the code is private. Hidden from keyboards and screen readers, which already get the links below. */}
         <a
-          href={data.source}
+          href={data.source ?? data.site}
           target="_blank"
           aria-hidden="true"
           tabindex="-1"
@@ -72,9 +72,11 @@ const COVER_SIZES =
               Live site
             </a>
           )}{" "}
-          <a href={data.source} target="_blank" class="tap">
-            GitHub
-          </a>
+          {data.source && (
+            <a href={data.source} target="_blank" class="tap">
+              GitHub
+            </a>
+          )}
         </div>
       </article>
     ))}

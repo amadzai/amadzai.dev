@@ -34,17 +34,23 @@ const work = defineCollection({
 const projects = defineCollection({
   loader: file("src/data/projects.json"),
   schema: ({ image }) =>
-    z.object({
-      order: z.number().int().positive(),
-      name: z.string().trim().min(1),
-      description: z.string().trim().min(1),
-      stack: z.array(z.enum(Object.keys(stackColours) as StackName[])).min(1),
-      site: https.optional(),
-      source: https,
-      // Colour of the Cover's corner and the card's link underlines.
-      corner: z.enum(["red", "blue", "yellow", "ink"]),
-      cover: image(),
-    }),
+    z
+      .object({
+        order: z.number().int().positive(),
+        name: z.string().trim().min(1),
+        description: z.string().trim().min(1),
+        stack: z.array(z.enum(Object.keys(stackColours) as StackName[])).min(1),
+        site: https.optional(),
+        // Optional for work whose code is private: such a card links to its site only.
+        source: https.optional(),
+        // Colour of the Cover's corner and the card's link underlines.
+        corner: z.enum(["red", "blue", "yellow", "ink"]),
+        cover: image(),
+      })
+      .refine(
+        ({ site, source }) => site || source,
+        "Give a site, a source, or both",
+      ),
 });
 
 export const collections = { work, projects };
