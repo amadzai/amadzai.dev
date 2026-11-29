@@ -1,4 +1,4 @@
-// Draws the favicon fallbacks and the share image from the mark, into public/.
+// Draws the favicon fallbacks, the Apple touch icon and the share image from the mark, into public/.
 // Run against the built site, so the share image uses the real fonts and hero art:
 //   pnpm build && pnpm preview --port 4322   (in one terminal)
 //   pnpm brand-assets                        (in another)
@@ -14,17 +14,17 @@ const out = (name) => new URL(`../public/${name}`, import.meta.url);
 
 const browser = await chromium.launch();
 
-// The mark alone at an exact pixel size.
-async function markPng(size) {
+// A drawing alone at an exact pixel size, on a transparent background.
+async function png(svg, size) {
   const page = await browser.newPage({
     viewport: { width: size, height: size },
   });
   await page.setContent(
-    `<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${mark}`,
+    `<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`,
   );
-  const png = await page.screenshot();
+  const data = await page.screenshot({ omitBackground: true });
   await page.close();
-  return png;
+  return data;
 }
 
 // An ICO file that holds PNGs: a 6-byte header, a 16-byte entry per image, then the images.
@@ -49,11 +49,20 @@ function ico(pngs) {
 const sizes = [16, 32, 48];
 
 try {
+  // The favicon files take the site's rounded favicon; the Apple touch icon keeps the square mark, as iOS rounds it.
+  const favicon = await fetch(`${SITE}/favicon.svg`)
+    .then((response) => response.text())
+    .catch(() => {
+      throw new Error(
+        `No site at ${SITE}. Start it first: pnpm build && pnpm preview --port 4322`,
+      );
+    });
   const icons = await Promise.all(
-    sizes.map(async (size) => ({ size, data: await markPng(size) })),
+    sizes.map(async (size) => ({ size, data: await png(favicon, size) })),
   );
   await writeFile(out("favicon.ico"), ico(icons));
-  await writeFile(out("apple-touch-icon.png"), await markPng(180));
+  await writeFile(out("icon-192.png"), await png(favicon, 192));
+  await writeFile(out("apple-touch-icon.png"), await png(mark, 180));
 
   // The share image: the logo and name over the hero art, on the page's own paper and fonts.
   const page = await browser.newPage({

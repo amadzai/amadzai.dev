@@ -39,7 +39,7 @@ test("has a title, description, canonical URL and share tags", async ({
   );
 });
 
-test("links an SVG favicon with ICO and Apple touch fallbacks", async ({
+test("links an SVG favicon with ICO, 192px PNG and Apple touch fallbacks", async ({
   page,
 }) => {
   await page.goto("/");
@@ -51,6 +51,9 @@ test("links an SVG favicon with ICO and Apple touch fallbacks", async ({
     "href",
     "/favicon.ico",
   );
+  await expect(
+    head.locator('link[rel="icon"][sizes="192x192"]'),
+  ).toHaveAttribute("href", "/icon-192.png");
   await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     "href",
     "/apple-touch-icon.png",
@@ -69,11 +72,16 @@ test("serves the favicons, share image and robots file", async ({
   const svg = await request.get("/favicon.svg");
   expect(svg.ok()).toBe(true);
   expect(await svg.text()).toMatch(/^<svg[^>]*viewBox="0 0 16 16"/);
+  // Rounded corners, so it fills the round badge search results put it in.
+  expect(await svg.text()).toContain('rx="3.5"');
 
   const ico = await request.get("/favicon.ico");
   // An ICO file starts with reserved 0, then type 1.
   expect([...(await ico.body()).subarray(0, 4)]).toEqual([0, 0, 1, 0]);
 
+  expect(pngSize(await (await request.get("/icon-192.png")).body())).toEqual([
+    192, 192,
+  ]);
   expect(
     pngSize(await (await request.get("/apple-touch-icon.png")).body()),
   ).toEqual([180, 180]);
