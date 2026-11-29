@@ -8,7 +8,7 @@ test("lists each Work role newest first, with a one-line summary", async ({
   const rows = page.getByRole("region", { name: "work" }).getByRole("listitem");
 
   await expect(rows).toHaveText([
-    /Sunway Property\s+Software Engineer\s+Drove AI and full stack, from LangGraph agents to payments and cloud\.\s+Jun 2026 – Dec 2026/,
+    /Sunway Property\s+Software Engineer\s+Drove AI and full stack development, from agents to payments and cloud infra\.\s+Jun 2026 – Dec 2026/,
     /ELVTD\s+Full Stack Developer\s+Shipped a decentralized prediction market live across multiple EVM chains\.\s+Sep 2024 – Mar 2026/,
     /PETRONAS\s+Data Engineer\s+Built lakehouse pipelines and an ELT tool powering analytics and digital twins\.\s+Apr 2024 – Sep 2024/,
   ]);
