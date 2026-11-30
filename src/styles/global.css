@@ -36,19 +36,22 @@
   color-scheme: dark;
 }
 
-/* A button that presses down into its hard ink shadow. */
+/* A button that presses down into its hard ink shadow.
+   A drop-shadow, not a box-shadow: a box-shadow on a rounded button left a faint paper line along the border's
+   curve, where the shadow is cut off under the button. The fill gives the filter a solid shape to shadow, not the text. */
 @utility press {
   position: relative;
-  box-shadow: -5px 5px 0 var(--color-shadow);
+  background-color: var(--color-paper);
+  filter: drop-shadow(-5px 5px 0 var(--color-shadow));
   transition:
     translate 0.2s,
-    box-shadow 0.2s,
+    filter 0.2s,
     background-color 0.2s,
     color 0.2s;
 
   &:hover {
     translate: -3px 3px;
-    box-shadow: -2px 2px 0 var(--color-shadow);
+    filter: drop-shadow(-2px 2px 0 var(--color-shadow));
   }
 
   /* While pressed, still cover the strip the button moved off (3px, past its 3px border), so a cursor on the
