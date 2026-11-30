@@ -36,6 +36,11 @@
   color-scheme: dark;
 }
 
+/* The logo's navy square sinks into the night paper, so at night it takes the lighter blue. */
+:root[data-theme="dark"] .mark > rect:first-child {
+  fill: var(--color-blue);
+}
+
 /* A button that presses down into its hard ink shadow.
    A drop-shadow, not a box-shadow: a box-shadow on a rounded button left a faint paper line along the border's
    curve, where the shadow is cut off under the button. The fill gives the filter a solid shape to shadow, not the text. */
