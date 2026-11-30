@@ -181,6 +181,13 @@ const tile =
     filter: drop-shadow(-5px 5px 0 var(--color-shadow));
   }
 
+  /* Square, so a box-shadow leaves no seam; the press's drop-shadow filter made iOS stutter the tiles' shadows
+     while the dialog popped in. */
+  .tile {
+    filter: none;
+    box-shadow: var(--press) 0 var(--color-shadow);
+  }
+
   /* The tiles' shapes turn paper on their hover colour. */
   .tile:hover .shape {
     background: var(--color-paper);
@@ -253,6 +260,12 @@ const tile =
     background: var(--color-red);
     scale: 0;
     transition: scale 0.25s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  /* A tap hovers and clicks at once, so the line would draw while the text colour is still fading to white, and
+     start grey; on the hover fill it takes white straight away. */
+  .tile:hover:not([data-rested]) .rule .line {
+    color: white;
   }
 
   [data-copied] .rule .line {

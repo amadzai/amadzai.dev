@@ -51,18 +51,21 @@
    A drop-shadow, not a box-shadow: a box-shadow on a rounded button left a faint paper line along the border's
    curve, where the shadow is cut off under the button. The fill gives the filter a solid shape to shadow, not the text. */
 @utility press {
+  /* The shadow's offset; a square button can draw it as a box-shadow instead (see the Contact dialog's tiles). */
+  --press: -5px 5px;
   position: relative;
   background-color: var(--color-paper);
-  filter: drop-shadow(-5px 5px 0 var(--color-shadow));
+  filter: drop-shadow(var(--press) 0 var(--color-shadow));
   transition:
     translate 0.2s,
     filter 0.2s,
+    box-shadow 0.2s,
     background-color 0.2s,
     color 0.2s;
 
   &:hover {
     translate: -3px 3px;
-    filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+    --press: -2px 2px;
   }
 
   /* Touch screens keep :hover on the last thing tapped, so a button that stays on the page (the theme toggle, the
@@ -71,12 +74,12 @@
   @media (hover: none) {
     &:hover {
       translate: none;
-      filter: drop-shadow(-5px 5px 0 var(--color-shadow));
+      --press: -5px 5px;
     }
 
     &:active {
       translate: -3px 3px;
-      filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+      --press: -2px 2px;
     }
   }
 
@@ -90,8 +93,10 @@
 }
 
 /* The tapering rule under section headings and in the Contact dialog: 8px thick at the left, 1.5px at the right.
-   Its edges fall only 3.25px over the whole width, and browsers shade edges that shallow badly: Chrome in coarse
-   bands, Safari in steps with a grey fringe. So it is drawn one pixel row at a time instead. Each row is a plain
+   On sharp (2x and up) screens a clipped block draws it cleanly. Its edges fall only 3.25px over the whole width,
+   and on 1x screens browsers shade edges that shallow badly: Chrome in coarse bands, Safari in steps with a grey
+   fringe. So there it is drawn one pixel row at a time instead (on a 3x iPhone those rows show as a jagged grey
+   fringe of their own, which is why they stay on 1x). Each row is a plain
    left-to-right fade from full to clear across the stretch where the edge crosses that row (a third of the width per
    row, as 1 / 3.25 = 30.77%), which is the row's exact coverage. Rows 4 to 7 mirror rows 3 to 0.
    Each layer is 2px tall and overlaps the next row toward the middle, which is solid wherever this row shows, so the
@@ -99,21 +104,27 @@
    Rows 3 and 4 are identical, so they share one layer. */
 @utility taper {
   height: 8px;
-  background:
-    linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 0px / 100%
-      2px no-repeat,
-    linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 1px /
-      100% 2px no-repeat,
-    linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 2px /
-      100% 2px no-repeat,
-    linear-gradient(to right, currentColor 92.31%, transparent 123.08%) 0 3px /
-      100% 2px no-repeat,
-    linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 4px /
-      100% 2px no-repeat,
-    linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 5px /
-      100% 2px no-repeat,
-    linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 6px / 100%
-      2px no-repeat;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 3.25px, 100% 4.75px, 0 100%);
+
+  @media (max-resolution: 1.5dppx) {
+    clip-path: none;
+    background:
+      linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 0px /
+        100% 2px no-repeat,
+      linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 1px /
+        100% 2px no-repeat,
+      linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 2px /
+        100% 2px no-repeat,
+      linear-gradient(to right, currentColor 92.31%, transparent 123.08%) 0
+        3px / 100% 2px no-repeat,
+      linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 4px /
+        100% 2px no-repeat,
+      linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 5px /
+        100% 2px no-repeat,
+      linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 6px /
+        100% 2px no-repeat;
+  }
 }
 
 /* Grows a small link or button's tap area to at least 44px square, centred on it, without moving anything. */
