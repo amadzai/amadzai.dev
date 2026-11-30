@@ -94,7 +94,11 @@ const person = {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(120% 90% at 70% 20%, #0000 40%, #2a1c1240 100%);
+    background: radial-gradient(
+      120% 90% at 70% 20%,
+      #0000 40%,
+      light-dark(#2a1c1240, #00000066) 100%
+    );
     opacity: 0.5;
   }
 

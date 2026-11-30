@@ -10,16 +10,27 @@
 @custom-variant hover (&:hover);
 
 /* Static, so a colour named at runtime (a Project's corner) is always in the CSS. */
+/* Static, so a colour named at runtime (a Project's corner) is always in the CSS.
+   Each colour is light-dark(day, night): the browser picks by the page's color-scheme, set below. */
 @theme static {
-  --color-paper: #ece3d1;
-  --color-ink: #1b1916;
-  --color-red: #a8432f;
-  --color-blue: #2e4a6b;
-  --color-yellow: #c99b2e;
-  --color-mute: #d9cfbb;
-  --color-shade: #cdc2ab;
-  /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. */
-  --color-ochre: #725a22;
+  --color-paper: light-dark(#ece3d1, #211b16);
+  --color-ink: light-dark(#1b1916, #ece3d1);
+  --color-red: light-dark(#a8432f, #d0664e);
+  --color-blue: light-dark(#2e4a6b, #7f9fc6);
+  --color-yellow: light-dark(#c99b2e, #d6aa45);
+  --color-mute: light-dark(#d9cfbb, #2d261f);
+  --color-shade: light-dark(#cdc2ab, #3a3128);
+  /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. At night plain yellow reads fine. */
+  --color-ochre: light-dark(#725a22, #d6aa45);
+}
+
+/* Light by default, whatever the system setting. The theme toggle sets data-theme="dark" for night. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* A button that presses down into its hard ink shadow. */
