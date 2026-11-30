@@ -22,8 +22,8 @@ const pill = ({ hex, path }: SimpleIcon, text: "white" | "ink" = "white") => ({
 export const stackColours = {
   // Python, TypeScript and Ruby take the site's dusky palette rather than their brand colours, so they match
   // the Language breakdown. Python's white text is Amad's choice: it reads at about 2.5:1, under the 4.5:1 the rest keep.
-  Python: { ...pill(siPython), colour: "var(--color-yellow)" },
-  TypeScript: { ...pill(siTypescript), colour: "var(--color-blue)" },
+  Python: { ...pill(siPython), colour: "var(--color-yellow-fill)" },
+  TypeScript: { ...pill(siTypescript), colour: "var(--color-blue-fill)" },
   NestJS: pill(siNestjs),
   Django: pill(siDjango),
   "Next.js": pill(siNextdotjs),

@@ -28,7 +28,7 @@ const tile =
       type="button"
       data-closes
       aria-label="Close"
-      class="press ml-auto size-11 cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold hover:bg-red hover:text-white"
+      class="press ml-auto size-11 cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold hover:bg-red-fill hover:text-white"
     >
       &times;
     </button>
@@ -38,7 +38,7 @@ const tile =
     <button
       type="button"
       data-copy
-      class:list={[tile, "hover:bg-blue hover:text-white"]}
+      class:list={[tile, "hover:bg-blue-fill hover:text-white"]}
     >
       {/* Copied: the square flips over to a tick and a rule draws out of it to a low sun, like the section headings. */}
       <span class="flip relative size-8.5 flex-none phone:size-6.5">
@@ -65,7 +65,7 @@ const tile =
     <a
       href={site.links.call}
       target="_blank"
-      class:list={[tile, "hover:bg-yellow hover:text-white"]}
+      class:list={[tile, "hover:bg-yellow-fill hover:text-white"]}
     >
       <span class="shape tri size-8.5 flex-none bg-yellow phone:size-6.5"></span>
       <span>

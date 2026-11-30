@@ -23,8 +23,14 @@
   /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. At night plain yellow reads fine. */
   --color-ochre: light-dark(#725a22, #d6aa45);
   /* Hard shadows and the Covers' frames. Ink by day; at night a cream shadow or frame glares, so they go darker. */
-  --color-shadow: light-dark(#1b1916, #4a3e33);
+  --color-shadow: light-dark(#1b1916, #5a4b3d);
   --color-frame: light-dark(#1b1916, #4a3e33);
+  /* Fills under white text. By day the plain red and blue; the brighter night red and blue are too light for white
+     text (3.7:1 and 2.7:1), so at night fills take deeper shades that keep 4.5:1 or more. */
+  --color-red-fill: light-dark(#a8432f, #b04a35);
+  --color-blue-fill: light-dark(#2e4a6b, #3d5f86);
+  /* White on yellow is the one chosen exception, at about 2.5:1. The night yellow would drop it to 2.2:1, so fills keep the day yellow. */
+  --color-yellow-fill: #c99b2e;
 }
 
 /* Light by default, whatever the system setting. The theme toggle sets data-theme="dark" for night. */

@@ -107,6 +107,11 @@ const COVER_SIZES =
     --sepia: 0.3;
   }
 
+  /* At night a faint umber ring keeps dark pills (Django, Next.js) from sinking into the paper; every pill gets it, so none stands out. */
+  :global(:root[data-theme="dark"]) .card li {
+    box-shadow: 0 0 0 1.5px var(--color-frame);
+  }
+
   /* A quarter circle in the card's colour fills the corner and grows on hover. Scaling from the corner keeps the shape. */
   .cover::after {
     content: "";

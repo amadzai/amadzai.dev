@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { contactLinks, site } from "../data/site";
 
 const hoverColour: Record<(typeof contactLinks)[number]["label"], string> = {
-  GitHub: "hover:bg-yellow hover:text-white",
-  LinkedIn: "hover:bg-blue hover:text-white",
+  GitHub: "hover:bg-yellow-fill hover:text-white",
+  LinkedIn: "hover:bg-blue-fill hover:text-white",
 };
 
 // Below 360px wide, slimmer side padding keeps all three on one row.
@@ -48,7 +48,7 @@ Astro.csp?.insertScriptHash(
         type="button"
         data-opens="contact"
         aria-haspopup="dialog"
-        class:list={[pill, "cursor-pointer hover:bg-red hover:text-white"]}
+        class:list={[pill, "cursor-pointer hover:bg-red-fill hover:text-white"]}
       >
         Contact
       </button>

@@ -31,29 +31,33 @@ test("shows each stack's icon before its name, hidden from screen readers", asyn
   }
 });
 
-test("colours each stack pill with text that reads at 4.5:1 or more", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const pills = await cards(page)
-    .getByRole("listitem")
-    .evaluateAll((all) =>
-      all.map((pill) => {
-        const { color, backgroundColor } = getComputedStyle(pill);
-        return { name: pill.textContent?.trim(), color, backgroundColor };
-      }),
-    );
-  expect(pills).toHaveLength(11);
+for (const theme of ["light", "dark"]) {
+  test(`colours each stack pill with text that reads at 4.5:1 or more, ${theme}`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    if (theme === "dark")
+      await page.getByRole("button", { name: "Dark mode" }).click();
+    const pills = await cards(page)
+      .getByRole("listitem")
+      .evaluateAll((all) =>
+        all.map((pill) => {
+          const { color, backgroundColor } = getComputedStyle(pill);
+          return { name: pill.textContent?.trim(), color, backgroundColor };
+        }),
+      );
+    expect(pills).toHaveLength(11);
 
-  for (const { name, color, backgroundColor } of pills) {
-    // A transparent pill would have no brand colour.
-    expect(backgroundColor, name).not.toBe("rgba(0, 0, 0, 0)");
-    // Python's white on yellow is Amad's choice, below the 4.5:1 floor the other pills keep.
-    expect(contrast(color, backgroundColor), name).toBeGreaterThanOrEqual(
-      name === "Python" ? 2.5 : 4.5,
-    );
-  }
-});
+    for (const { name, color, backgroundColor } of pills) {
+      // A transparent pill would have no brand colour.
+      expect(backgroundColor, name).not.toBe("rgba(0, 0, 0, 0)");
+      // Python's white on yellow is Amad's choice, below the 4.5:1 floor the other pills keep.
+      expect(contrast(color, backgroundColor), name).toBeGreaterThanOrEqual(
+        name === "Python" ? 2.5 : 4.5,
+      );
+    }
+  });
+}
 
 for (const width of [1280, 375]) {
   test(`loads each Cover lazily as AVIF, sized for its box at ${width}px`, async ({
