@@ -10,31 +10,74 @@
 @custom-variant hover (&:hover);
 
 /* Static, so a colour named at runtime (a Project's corner) is always in the CSS. */
+/* Static, so a colour named at runtime (a Project's corner) is always in the CSS.
+   Each colour is light-dark(day, night): the browser picks by the page's color-scheme, set below. */
 @theme static {
-  --color-paper: #ece3d1;
-  --color-ink: #1b1916;
-  --color-red: #a8432f;
-  --color-blue: #2e4a6b;
-  --color-yellow: #c99b2e;
-  --color-mute: #d9cfbb;
-  --color-shade: #cdc2ab;
-  /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. */
-  --color-ochre: #725a22;
+  --color-paper: light-dark(#ece3d1, #211b16);
+  --color-ink: light-dark(#1b1916, #d6cab4);
+  --color-red: light-dark(#a8432f, #d0664e);
+  --color-blue: light-dark(#2e4a6b, #7f9fc6);
+  --color-yellow: light-dark(#c99b2e, #d6aa45);
+  --color-mute: light-dark(#d9cfbb, #2d261f);
+  --color-shade: light-dark(#cdc2ab, #3a3128);
+  /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. At night plain yellow reads fine. */
+  --color-ochre: light-dark(#725a22, #d6aa45);
+  /* Hard shadows and the Covers' frames. Ink by day; at night a cream shadow or frame glares, so they go darker. */
+  --color-shadow: light-dark(#1b1916, #5a4b3d);
+  --color-frame: light-dark(#1b1916, #4a3e33);
+  /* Fills under white text. By day the plain red and blue; the brighter night red and blue are too light for white
+     text (3.7:1 and 2.7:1), so at night fills take deeper shades that keep 4.5:1 or more. */
+  --color-red-fill: light-dark(#a8432f, #b04a35);
+  --color-blue-fill: light-dark(#2e4a6b, #3d5f86);
+  /* White on yellow is the one chosen exception, at about 2.5:1. The night yellow would drop it to 2.2:1, so fills keep the day yellow. */
+  --color-yellow-fill: #c99b2e;
 }
 
-/* A button that presses down into its hard ink shadow. */
+/* Light by default, whatever the system setting. The theme toggle sets data-theme="dark" for night. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The logo's navy square sinks into the night paper, so at night it takes the lighter blue. */
+:root[data-theme="dark"] .mark > rect:first-child {
+  fill: var(--color-blue);
+}
+
+/* A button that presses down into its hard ink shadow.
+   A drop-shadow, not a box-shadow: a box-shadow on a rounded button left a faint paper line along the border's
+   curve, where the shadow is cut off under the button. The fill gives the filter a solid shape to shadow, not the text. */
 @utility press {
   position: relative;
-  box-shadow: -5px 5px 0 var(--color-ink);
+  background-color: var(--color-paper);
+  filter: drop-shadow(-5px 5px 0 var(--color-shadow));
   transition:
     translate 0.2s,
-    box-shadow 0.2s,
+    filter 0.2s,
     background-color 0.2s,
     color 0.2s;
 
   &:hover {
     translate: -3px 3px;
-    box-shadow: -2px 2px 0 var(--color-ink);
+    filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+  }
+
+  /* Touch screens keep :hover on the last thing tapped, so a button that stays on the page (the theme toggle, the
+     Copy email tile) stayed pressed until a tap elsewhere. There it presses only while the finger is down, then springs
+     back. iOS applies :active only with a touch listener, which the base layout adds. */
+  @media (hover: none) {
+    &:hover {
+      translate: none;
+      filter: drop-shadow(-5px 5px 0 var(--color-shadow));
+    }
+
+    &:active {
+      translate: -3px 3px;
+      filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+    }
   }
 
   /* While pressed, still cover the strip the button moved off (3px, past its 3px border), so a cursor on the
@@ -44,6 +87,33 @@
     position: absolute;
     inset: -6px -6px -3px -3px;
   }
+}
+
+/* The tapering rule under section headings and in the Contact dialog: 8px thick at the left, 1.5px at the right.
+   Its edges fall only 3.25px over the whole width, and browsers shade edges that shallow badly: Chrome in coarse
+   bands, Safari in steps with a grey fringe. So it is drawn one pixel row at a time instead. Each row is a plain
+   left-to-right fade from full to clear across the stretch where the edge crosses that row (a third of the width per
+   row, as 1 / 3.25 = 30.77%), which is the row's exact coverage. Rows 4 to 7 mirror rows 3 to 0.
+   Each layer is 2px tall and overlaps the next row toward the middle, which is solid wherever this row shows, so the
+   overlap is invisible; it hides the hairline seams that opened between 1px rows on 2.6x and 3x phone screens.
+   Rows 3 and 4 are identical, so they share one layer. */
+@utility taper {
+  height: 8px;
+  background:
+    linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 0px / 100%
+      2px no-repeat,
+    linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 1px /
+      100% 2px no-repeat,
+    linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 2px /
+      100% 2px no-repeat,
+    linear-gradient(to right, currentColor 92.31%, transparent 123.08%) 0 3px /
+      100% 2px no-repeat,
+    linear-gradient(to right, currentColor 61.54%, transparent 92.31%) 0 4px /
+      100% 2px no-repeat,
+    linear-gradient(to right, currentColor 30.77%, transparent 61.54%) 0 5px /
+      100% 2px no-repeat,
+    linear-gradient(to right, currentColor 0%, transparent 30.77%) 0 6px / 100%
+      2px no-repeat;
 }
 
 /* Grows a small link or button's tap area to at least 44px square, centred on it, without moving anything. */

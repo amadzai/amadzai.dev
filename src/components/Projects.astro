@@ -20,7 +20,7 @@ const COVER_SIZES =
   <div class="mt-8 grid grid-cols-2 gap-x-10 gap-y-12 phone:grid-cols-1 phone:gap-y-14">
     {projects.map(({ data }) => (
       <article class="card relative" style={`--c: var(--color-${data.corner})`}>
-        <div class="cover relative aspect-3/2 overflow-hidden border-3 border-ink bg-mute">
+        <div class="cover relative aspect-3/2 overflow-hidden border-3 border-frame bg-mute">
           <Picture
             src={data.cover}
             alt=""
@@ -86,7 +86,11 @@ const COVER_SIZES =
 <style>
   /* Covers sit a little faded, like dusk, and wake with a slow zoom on hover, or when Tab reaches one of the card's links. */
   .cover :global(img) {
-    filter: saturate(0.6) contrast(1.05) brightness(0.94);
+    /* At night the Covers' cream paper would glare, so they dim further and warm toward the umber shadows. */
+    --night: 1;
+    --sepia: 0;
+    filter: saturate(0.6) contrast(1.05) brightness(calc(0.94 * var(--night)))
+      sepia(var(--sepia));
     transition:
       scale 0.5s cubic-bezier(0.2, 0.9, 0.2, 1),
       filter 0.5s;
@@ -94,7 +98,18 @@ const COVER_SIZES =
 
   .card:is(:hover, :has(:focus-visible)) .cover :global(img) {
     scale: 1.04;
-    filter: saturate(0.85) contrast(1.05);
+    filter: saturate(0.85) contrast(1.05) brightness(var(--night))
+      sepia(var(--sepia));
+  }
+
+  :global(:root[data-theme="dark"]) .cover :global(img) {
+    --night: 0.9;
+    --sepia: 0.3;
+  }
+
+  /* At night a faint umber ring keeps dark pills (Django, Next.js) from sinking into the paper; every pill gets it, so none stands out. */
+  :global(:root[data-theme="dark"]) .card li {
+    box-shadow: 0 0 0 1.5px var(--color-frame);
   }
 
   /* A quarter circle in the card's colour fills the corner and grows on hover. Scaling from the corner keeps the shape. */

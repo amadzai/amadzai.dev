@@ -11,7 +11,7 @@ const tile =
   id="contact"
   aria-labelledby="contact-title"
   tabindex="-1"
-  class="m-auto outline-none w-[min(640px,calc(100%-32px))] backdrop:bg-ink/70 border-3 border-ink bg-paper px-7 pt-7 pb-6 text-ink shadow-[-12px_12px_0_var(--color-ink)] phone:px-4.5 phone:pt-5.5 phone:pb-4.5 phone:shadow-[-8px_8px_0_var(--color-ink)]"
+  class="m-auto outline-none w-[min(640px,calc(100%-32px))] backdrop:bg-[#1b1916]/70 border-3 border-ink bg-paper px-7 pt-7 pb-6 text-ink shadow-[-12px_12px_0_var(--color-shadow)] phone:px-4.5 phone:pt-5.5 phone:pb-4.5 phone:shadow-[-8px_8px_0_var(--color-shadow)]"
 >
   <div class="flex items-center gap-3.5">
     <span
@@ -28,7 +28,7 @@ const tile =
       type="button"
       data-closes
       aria-label="Close"
-      class="press ml-auto size-11 cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold hover:bg-red hover:text-white"
+      class="press ml-auto size-11 cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold hover:bg-red-fill hover:text-white"
     >
       &times;
     </button>
@@ -38,7 +38,7 @@ const tile =
     <button
       type="button"
       data-copy
-      class:list={[tile, "hover:bg-blue hover:text-white"]}
+      class:list={[tile, "hover:bg-blue-fill hover:text-white"]}
     >
       {/* Copied: the square flips over to a tick and a rule draws out of it to a low sun, like the section headings. */}
       <span class="flip relative size-8.5 flex-none phone:size-6.5">
@@ -54,9 +54,7 @@ const tile =
             class="rule absolute top-6.75 right-4 left-15.5 h-3 phone:relative phone:inset-auto phone:flex-1"
             aria-hidden="true"
           >
-            <svg viewBox="0 0 100 8" preserveAspectRatio="none">
-              <polygon points="0,0 100,3.25 100,4.75 0,8"></polygon>
-            </svg>
+            <span class="line taper"></span>
           </span>
         </span>
         <small data-note class="mt-1 block text-sm opacity-80">
@@ -67,7 +65,7 @@ const tile =
     <a
       href={site.links.call}
       target="_blank"
-      class:list={[tile, "hover:bg-yellow hover:text-white"]}
+      class:list={[tile, "hover:bg-yellow-fill hover:text-white"]}
     >
       <span class="shape tri size-8.5 flex-none bg-yellow phone:size-6.5"></span>
       <span>
@@ -180,7 +178,7 @@ const tile =
   }
 
   .sun {
-    filter: drop-shadow(-5px 5px 0 var(--color-ink));
+    filter: drop-shadow(-5px 5px 0 var(--color-shadow));
   }
 
   /* The tiles' shapes turn paper on their hover colour. */
@@ -233,13 +231,11 @@ const tile =
     pointer-events: none;
   }
 
-  .rule svg {
+  .rule .line {
     position: absolute;
     left: 0;
     bottom: 2px;
     width: calc(100% - 14px);
-    height: 8px;
-    fill: currentColor;
     scale: 0 1;
     transform-origin: left;
     /* Back in after the sun sets. */
@@ -259,7 +255,7 @@ const tile =
     transition: scale 0.25s cubic-bezier(0.5, 0, 0.2, 1);
   }
 
-  [data-copied] .rule svg {
+  [data-copied] .rule .line {
     transition: scale 0.25s cubic-bezier(0.5, 0, 0.2, 1);
     scale: 1 1;
   }

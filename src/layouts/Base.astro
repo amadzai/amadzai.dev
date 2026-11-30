@@ -1,7 +1,9 @@
 ---
+import { createHash } from "node:crypto";
 import { Font } from "astro:assets";
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import Mark from "../assets/mark.svg";
 import { site } from "../data/site";
 
@@ -29,11 +31,19 @@ const person = {
     site.links.x,
   ],
 };
+
+// Runs in the head, before anything paints, so a saved dark theme never flashes light first.
+const savedThemeScript = `try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}`;
+// The Content Security Policy needs this inline script's hash. (No Astro.csp in dev.)
+Astro.csp?.insertScriptHash(
+  `sha256-${createHash("sha256").update(savedThemeScript).digest("base64")}`,
+);
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={savedThemeScript} />
     {/* cover: the paper runs under a landscape iPhone's notch sides instead of Safari's white strips; the body pads past the notch. */}
     <meta
       name="viewport"
@@ -64,13 +74,13 @@ const person = {
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <Font cssVariable="--font-jost" preload />
   </head>
-  <body class="bg-paper pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-12 pl-[max(1rem,env(safe-area-inset-left))] text-ink">
+  <body class="bg-paper pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-24 pl-[max(1rem,env(safe-area-inset-left))] text-ink">
     <div class="dusk" aria-hidden="true"></div>
     <div class="mx-auto max-w-260">
       <header class="flex items-center justify-between text-[14px] font-medium">
         {/* The one link that stays in the tab: it's this page. Above the hero, whose big name reaches up into its tap area on phones. */}
         <a href="/" aria-label={`${site.name}, home`} class="tap z-10">
-          <Mark aria-hidden="true" class="size-8" />
+          <Mark aria-hidden="true" class="mark size-8" />
         </a>
         {/* Pages still to come: named now, links once they exist. */}
         <nav aria-label="Pages" class="flex gap-5">
@@ -84,6 +94,11 @@ const person = {
       <slot />
       <Footer />
     </div>
+    <ThemeToggle />
+    <script>
+      // iOS Safari applies :active only under a touch listener; the press buttons use it on touch screens.
+      document.addEventListener("touchstart", () => {}, { passive: true });
+    </script>
   </body>
 </html>
 
@@ -94,7 +109,11 @@ const person = {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(120% 90% at 70% 20%, #0000 40%, #2a1c1240 100%);
+    background: radial-gradient(
+      120% 90% at 70% 20%,
+      #0000 40%,
+      light-dark(#2a1c1240, #00000066) 100%
+    );
     opacity: 0.5;
   }
 

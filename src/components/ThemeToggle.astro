@@ -1,0 +1,70 @@
+---
+// Pinned bottom-left, so it follows the scroll. The chatbot button will take bottom-right.
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  aria-label="Dark mode"
+  aria-pressed="false"
+  class="press fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-20 size-13 cursor-pointer rounded-full border-3 border-ink bg-paper"
+>
+  {/* Day: the eye sleeps. */}
+  <svg class="day size-full" viewBox="0 0 56 56" aria-hidden="true">
+    <path
+      d="M12 26 Q28 38 44 26"
+      fill="none"
+      stroke="var(--color-ink)"
+      stroke-width="3"
+      stroke-linecap="round"
+    ></path>
+    <g fill="var(--color-ink)">
+      <path d="M17 31l-3 6 5-3z"></path>
+      <path d="M24 34l-1 6 4-5z"></path>
+      <path d="M32 34l1 6 2-6z"></path>
+      <path d="M39 31l3 6-5-3z"></path>
+    </g>
+  </svg>
+  {/* Night: it opens and watches. */}
+  <svg class="night size-full" viewBox="0 0 56 56" aria-hidden="true">
+    <path d="M9 28 Q28 8 47 28 Q28 48 9 28z" fill="var(--color-ink)"></path>
+    <circle cx="28" cy="28" r="9" fill="var(--color-yellow)"></circle>
+    <ellipse
+      cx="28"
+      cy="28"
+      rx="2.2"
+      ry="8"
+      fill="var(--color-paper)"
+    ></ellipse>
+    <circle cx="25" cy="24.5" r="1.4" fill="var(--color-ink)"></circle>
+  </svg>
+</button>
+
+<style>
+  .night,
+  :global(:root[data-theme="dark"]) .day {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .night {
+    display: block;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.getElementById("theme-toggle")!;
+  const sync = () =>
+    toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+  sync();
+
+  toggle.addEventListener("click", () => {
+    const theme = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = theme;
+    sync();
+    // Private windows can block storage; the switch still works for this visit.
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {}
+  });
+</script>
