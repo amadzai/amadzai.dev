@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { contrast } from "./contrast";
 import { finishEntrances } from "./entrances";
 
@@ -91,31 +91,44 @@ test("tints each footer link on hover, keeping text contrast", async ({
   expect(new Set(hovered).size).toBe(3);
 });
 
-test("a pill button stays pressed with the cursor on its top or right edge", async ({
-  page,
-}) => {
-  // Skip the hero entrance, so the pill is already where it rests.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const pill = page
-    .getByRole("navigation", { name: "Contact" })
-    .getByRole("link", { name: "GitHub" });
-  const box = (await pill.boundingBox())!;
+for (const [name, find] of [
+  [
+    "a pill button",
+    (page: Page) =>
+      page
+        .getByRole("navigation", { name: "Contact" })
+        .getByRole("link", { name: "GitHub" }),
+  ],
+  // Round, but the same press: anything clipping its ::before (overflow-hidden) brings the stutter back.
+  [
+    "the theme toggle",
+    (page: Page) => page.getByRole("button", { name: "Dark mode" }),
+  ],
+] as const) {
+  test(`${name} stays pressed with the cursor on its top or right edge`, async ({
+    page,
+  }) => {
+    // Skip the hero entrance, so the button is already where it rests.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const button = find(page);
+    const box = (await button.boundingBox())!;
 
-  for (const [x, y] of [
-    [box.x + box.width / 2, box.y + 1],
-    [box.x + box.width - 1, box.y + box.height / 2],
-  ]) {
-    await page.mouse.move(x, y);
-    // Long enough for a stutter to show: hover lost, the 0.2s spring back, hover again.
-    await page.waitForTimeout(600);
-    const [hovered, translate] = await pill.evaluate((a) => [
-      a.matches(":hover"),
-      getComputedStyle(a).translate,
-    ]);
-    expect(hovered).toBe(true);
-    expect(translate).toBe("-3px 3px");
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(300);
-  }
-});
+    for (const [x, y] of [
+      [box.x + box.width / 2, box.y + 1],
+      [box.x + box.width - 1, box.y + box.height / 2],
+    ]) {
+      await page.mouse.move(x, y);
+      // Long enough for a stutter to show: hover lost, the 0.2s spring back, hover again.
+      await page.waitForTimeout(600);
+      const [hovered, translate] = await button.evaluate((a) => [
+        a.matches(":hover"),
+        getComputedStyle(a).translate,
+      ]);
+      expect(hovered).toBe(true);
+      expect(translate).toBe("-3px 3px");
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+    }
+  });
+}
