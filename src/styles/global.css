@@ -14,7 +14,7 @@
    Each colour is light-dark(day, night): the browser picks by the page's color-scheme, set below. */
 @theme static {
   --color-paper: light-dark(#ece3d1, #211b16);
-  --color-ink: light-dark(#1b1916, #ece3d1);
+  --color-ink: light-dark(#1b1916, #d6cab4);
   --color-red: light-dark(#a8432f, #d0664e);
   --color-blue: light-dark(#2e4a6b, #7f9fc6);
   --color-yellow: light-dark(#c99b2e, #d6aa45);
@@ -22,6 +22,9 @@
   --color-shade: light-dark(#cdc2ab, #3a3128);
   /* Yellow darkened halfway to ink: plain yellow text is too faint on paper. At night plain yellow reads fine. */
   --color-ochre: light-dark(#725a22, #d6aa45);
+  /* Hard shadows and the Covers' frames. Ink by day; at night a cream shadow or frame glares, so they go darker. */
+  --color-shadow: light-dark(#1b1916, #4a3e33);
+  --color-frame: light-dark(#1b1916, #4a3e33);
 }
 
 /* Light by default, whatever the system setting. The theme toggle sets data-theme="dark" for night. */
@@ -36,7 +39,7 @@
 /* A button that presses down into its hard ink shadow. */
 @utility press {
   position: relative;
-  box-shadow: -5px 5px 0 var(--color-ink);
+  box-shadow: -5px 5px 0 var(--color-shadow);
   transition:
     translate 0.2s,
     box-shadow 0.2s,
@@ -45,7 +48,7 @@
 
   &:hover {
     translate: -3px 3px;
-    box-shadow: -2px 2px 0 var(--color-ink);
+    box-shadow: -2px 2px 0 var(--color-shadow);
   }
 
   /* While pressed, still cover the strip the button moved off (3px, past its 3px border), so a cursor on the

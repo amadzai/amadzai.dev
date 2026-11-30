@@ -124,7 +124,7 @@ const segments = languageBreakdown.map(({ name, percent }, i) => ({
         >
           {/* Centred on its segment, but kept inside the bar so it never runs off a narrow screen. */}
           <span
-            class="card pointer-events-none absolute bottom-full z-10 mb-3.5 grid w-32 translate-y-1.5 border-3 border-ink bg-paper px-3 pt-2 pb-1.5 whitespace-nowrap opacity-0 shadow-[-5px_5px_0_var(--color-ink)] transition-[opacity,translate] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+            class="card pointer-events-none absolute bottom-full z-10 mb-3.5 grid w-32 translate-y-1.5 border-3 border-ink bg-paper px-3 pt-2 pb-1.5 whitespace-nowrap opacity-0 shadow-[-5px_5px_0_var(--color-shadow)] transition-[opacity,translate] duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
             style={`left: clamp(0px, ${middle}% - 4rem, 100% - 8rem)`}
           >
             <span class="flex items-center gap-1.5 text-sm font-medium">
