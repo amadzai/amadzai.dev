@@ -66,4 +66,17 @@ test.describe("on a touch screen", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(toggle).toHaveCSS("translate", "none");
   });
+
+  test("springs the Copy email tile back up after a tap", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Contact" })
+      .getByRole("button", { name: "Contact" })
+      .tap();
+    const tile = page.getByRole("button", { name: /Copy email/ });
+
+    await tile.tap();
+
+    await expect(tile).toHaveCSS("translate", "none");
+  });
 });

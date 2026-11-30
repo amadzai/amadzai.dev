@@ -95,6 +95,10 @@ Astro.csp?.insertScriptHash(
       <Footer />
     </div>
     <ThemeToggle />
+    <script>
+      // iOS Safari applies :active only under a touch listener; the press buttons use it on touch screens.
+      document.addEventListener("touchstart", () => {}, { passive: true });
+    </script>
   </body>
 </html>
 

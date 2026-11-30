@@ -65,6 +65,21 @@
     filter: drop-shadow(-2px 2px 0 var(--color-shadow));
   }
 
+  /* Touch screens keep :hover on the last thing tapped, so a button that stays on the page (the theme toggle, the
+     Copy email tile) stayed pressed until a tap elsewhere. There it presses only while the finger is down, then springs
+     back. iOS applies :active only with a touch listener, which the base layout adds. */
+  @media (hover: none) {
+    &:hover {
+      translate: none;
+      filter: drop-shadow(-5px 5px 0 var(--color-shadow));
+    }
+
+    &:active {
+      translate: -3px 3px;
+      filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+    }
+  }
+
   /* While pressed, still cover the strip the button moved off (3px, past its 3px border), so a cursor on the
      top or right edge doesn't lose hover, spring the button back, and stutter. */
   &:hover::before {
