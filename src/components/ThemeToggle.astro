@@ -49,6 +49,20 @@
   :global(:root[data-theme="dark"]) .night {
     display: block;
   }
+
+  /* Touch screens keep :hover on the last thing tapped, so the toggle, which stays on the page, stayed pressed until
+     a tap elsewhere. There it presses only while the finger is down (:active), and springs back after. */
+  @media (hover: none) {
+    #theme-toggle:hover {
+      translate: none;
+      filter: drop-shadow(-5px 5px 0 var(--color-shadow));
+    }
+
+    #theme-toggle:active {
+      translate: -3px 3px;
+      filter: drop-shadow(-2px 2px 0 var(--color-shadow));
+    }
+  }
 </style>
 
 <script>
@@ -57,6 +71,9 @@
   const sync = () =>
     toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
   sync();
+
+  // iOS Safari applies :active only to elements with a touch listener.
+  toggle.addEventListener("touchstart", () => {}, { passive: true });
 
   toggle.addEventListener("click", () => {
     const theme = root.dataset.theme === "dark" ? "light" : "dark";

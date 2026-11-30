@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 const paper = () => getComputedStyle(document.body).backgroundColor;
 
@@ -50,3 +50,20 @@ for (const width of [320, 768, 1024, 1440]) {
     expect(toggle!.y).toBeGreaterThan(footer!.y + footer!.height);
   });
 }
+
+test.describe("on a touch screen", () => {
+  const { defaultBrowserType, ...phone } = devices["Pixel 7"];
+  test.use(phone);
+
+  test("springs the toggle back up after a tap, instead of staying pressed", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Dark mode" });
+
+    await toggle.tap();
+
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveCSS("translate", "none");
+  });
+});
