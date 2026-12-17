@@ -25,14 +25,17 @@ const COVER_SIZES =
 
 <section
   aria-labelledby="projects"
-  class:list={[all ? "mt-16 phone:mt-12" : "mt-22 phone:mt-16"]}
+  class:list={[all ? "entrance mt-16 phone:mt-12" : "mt-22 phone:mt-16"]}
 >
   <SectionHeading id="projects" marker="square" level={all ? 1 : 2}>
     projects
   </SectionHeading>
   <div class="mt-8 grid grid-cols-2 gap-x-10 gap-y-12 phone:grid-cols-1 phone:gap-y-14">
-    {projects.map(({ data }) => (
-      <article class="card relative" style={`--c: var(--color-${data.corner})`}>
+    {projects.map(({ data }, i) => (
+      <article
+        class="card relative"
+        style={`--c: var(--color-${data.corner}); --i: ${i}`}
+      >
         <div class="cover relative aspect-3/2 overflow-hidden border-3 border-frame bg-mute">
           <Picture
             src={data.cover}
@@ -165,5 +168,62 @@ const COVER_SIZES =
   .links a:hover,
   .links a:focus-visible {
     color: var(--line);
+  }
+  /* The Projects page enters like the hero: the heading as its name, then each card slides in, its corner popping last. */
+  .entrance :global(.marker) {
+    animation: scale-in 0.85s 0.05s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .entrance :global(h1) {
+    animation: in-l 0.94s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+  }
+
+  /* The rule grows out toward the sun, which pops in once it arrives. */
+  .entrance :global(.rule) {
+    transform-origin: left;
+    animation: grow-x 0.94s 0.2s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+
+  .entrance :global(.heading)::before {
+    animation: scale-in 0.64s 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  }
+
+  /* backwards, not both: once landed, the corner's hover growth takes over again. */
+  .entrance .card {
+    --d: calc(0.3s + var(--i) * 0.09s);
+    animation: in-l 0.94s var(--d) cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+  }
+
+  .entrance .cover::after {
+    animation: scale-in 0.85s calc(var(--d) + 0.45s)
+      cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  /* Set by the layout's inline script only while the tab is hidden. Global, so it reaches the heading's parts; the cards are named too, to outweigh their own animation rules. */
+  :global(.entrance-wait) .entrance :global(*),
+  :global(.entrance-wait) .entrance :global(*::before),
+  :global(.entrance-wait) .entrance :global(*::after),
+  :global(.entrance-wait) .entrance .card,
+  :global(.entrance-wait) .entrance .cover::after {
+    animation-play-state: paused;
+  }
+
+  @keyframes in-l {
+    from {
+      opacity: 0;
+      translate: -48px 0;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes grow-x {
+    from {
+      scale: 0 1;
+    }
   }
 </style>

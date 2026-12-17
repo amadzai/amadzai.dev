@@ -34,16 +34,26 @@ const person = {
 
 // Runs in the head, before anything paints, so a saved dark theme never flashes light first.
 const savedThemeScript = `try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}`;
-// The Content Security Policy needs this inline script's hash. (No Astro.csp in dev.)
-Astro.csp?.insertScriptHash(
-  `sha256-${createHash("sha256").update(savedThemeScript).digest("base64")}`,
-);
+// Holds the page's entrance animation while the tab is in the background, so it plays when the visitor sees it.
+const waitForVisibleTabScript = `
+if (document.hidden) {
+  const root = document.documentElement;
+  root.classList.add("entrance-wait");
+  document.addEventListener("visibilitychange", () => root.classList.remove("entrance-wait"), { once: true });
+}`;
+// The Content Security Policy needs these inline scripts' hashes. (No Astro.csp in dev.)
+for (const script of [savedThemeScript, waitForVisibleTabScript]) {
+  Astro.csp?.insertScriptHash(
+    `sha256-${createHash("sha256").update(script).digest("base64")}`,
+  );
+}
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={savedThemeScript} />
+    <script is:inline set:html={waitForVisibleTabScript} />
     {/* cover: the paper runs under a landscape iPhone's notch sides instead of Safari's white strips; the body pads past the notch. */}
     <meta
       name="viewport"
@@ -82,14 +92,14 @@ Astro.csp?.insertScriptHash(
         <a href="/" aria-label={`${site.name}, home`} class="tap z-10">
           <Mark aria-hidden="true" class="mark size-8" />
         </a>
-        {/* The site's own pages stay in this tab. A red underline marks the page you're on. Above the hero, like the logo. */}
+        {/* The site's own pages stay in this tab. An ink underline marks the page you're on. Above the hero, like the logo. */}
         <nav aria-label="Pages" class="flex gap-5">
           <a
             href="/projects"
             aria-current={
               Astro.url.pathname.startsWith("/projects") ? "page" : undefined
             }
-            class="tap z-10 underline decoration-transparent decoration-3 underline-offset-6 transition-colors hover:decoration-red aria-[current=page]:decoration-red"
+            class="tap z-10 underline decoration-transparent decoration-3 underline-offset-6 transition-colors hover:decoration-ink aria-[current=page]:decoration-ink"
           >
             Projects
           </a>

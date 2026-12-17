@@ -217,3 +217,46 @@ test("lists every Project on the Projects page, under the page's own heading", a
   // Already on the full list: no link to it.
   await expect(page.getByRole("link", { name: "All projects" })).toHaveCount(0);
 });
+
+const projectsPlayStates = (page: Page) =>
+  page
+    .getByRole("region", { name: "projects" })
+    .evaluate((el) =>
+      el.getAnimations({ subtree: true }).map((a) => a.playState),
+    );
+
+test("the Projects page's entrance waits until the tab is visible", async ({
+  page,
+}) => {
+  // Make the page report itself hidden until the test says otherwise.
+  await page.addInitScript(() => {
+    let hidden = true;
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    Object.defineProperty(document, "visibilityState", {
+      get: () => (hidden ? "hidden" : "visible"),
+    });
+    Object.assign(window, {
+      showPage: () => {
+        hidden = false;
+        document.dispatchEvent(new Event("visibilitychange"));
+      },
+    });
+  });
+  await page.goto("/projects");
+
+  const hidden = await projectsPlayStates(page);
+  expect(hidden.length).toBeGreaterThan(0);
+  expect(new Set(hidden)).toEqual(new Set(["paused"]));
+
+  await page.evaluate(() =>
+    (window as unknown as { showPage(): void }).showPage(),
+  );
+  expect(await projectsPlayStates(page)).not.toContain("paused");
+});
+
+test("keeps the home page's Projects section still: the hero has the entrance", async ({
+  page,
+}) => {
+  await page.goto("/");
+  expect(await projectsPlayStates(page)).toEqual([]);
+});
