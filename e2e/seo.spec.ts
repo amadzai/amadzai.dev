@@ -103,7 +103,7 @@ test("the top bar's logo goes home, beside the pages still to come", async ({
   await expect(home.locator("svg")).toBeVisible();
 
   const pages = bar.getByRole("navigation", { name: "Pages" });
-  await expect(pages).toHaveText(/Projects\s*Blog/);
+  await expect(pages).toHaveText("Projects");
   // Named, but not links until the pages exist.
   await expect(pages.getByRole("link")).toHaveCount(0);
 });
