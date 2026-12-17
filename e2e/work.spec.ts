@@ -85,6 +85,12 @@ const layout = (page: Page) =>
           dates: box(row.querySelector("time")!.parentElement),
           // The first date, not its box: the box can carry padding.
           datesStart: box(row.querySelector("time")).left,
+          // Where the date text ends, not its box, which fills the column.
+          datesEnd: (() => {
+            const range = document.createRange();
+            range.selectNodeContents(row.querySelector("time")!.parentElement!);
+            return range.getBoundingClientRect().right;
+          })(),
         };
       }),
     );
@@ -109,7 +115,11 @@ test("keeps a Work row's dates at the end of the row on desktops", async ({
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");
 
-  for (const { summary, dates } of await layout(page)) {
+  const rows = await layout(page);
+  for (const { summary, dates } of rows) {
     expect(dates.left).toBeGreaterThan(summary.right);
   }
+  // "Present" is wider than a month, so the dates align right to keep one edge.
+  const rights = rows.map(({ datesEnd }) => Math.round(datesEnd));
+  expect(new Set(rights).size).toBe(1);
 });
