@@ -189,6 +189,9 @@ test("shows the first four Projects at home, with a link to all of them", async 
   page,
 }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 2, name: "featured projects" }),
+  ).toBeVisible();
   await expect(cards(page)).toHaveCount(4);
   const all = page
     .getByRole("region", { name: "projects" })

@@ -28,7 +28,7 @@ const COVER_SIZES =
   class:list={[all ? "entrance mt-16 phone:mt-12" : "mt-22 phone:mt-16"]}
 >
   <SectionHeading id="projects" marker="square" level={all ? 1 : 2}>
-    projects
+    {all ? "projects" : "featured projects"}
   </SectionHeading>
   <div class="mt-8 grid grid-cols-2 gap-x-10 gap-y-12 phone:grid-cols-1 phone:gap-y-14">
     {projects.map(({ data }, i) => (
