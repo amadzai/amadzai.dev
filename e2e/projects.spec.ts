@@ -263,3 +263,30 @@ test("keeps the home page's Projects section still: the hero has the entrance", 
   await page.goto("/");
   expect(await projectsPlayStates(page)).toEqual([]);
 });
+
+test("stretches All projects across the column on phones, and keeps it at the right on desktops", async ({
+  page,
+}) => {
+  const widths = () =>
+    page.evaluate(() => {
+      const box = (el: Element | null) => el!.getBoundingClientRect();
+      const link = box(document.querySelector('a[href="/projects"].press'));
+      const card = box(document.querySelector("article"));
+      const grid = box(document.querySelector("article")!.parentElement);
+      return {
+        link: link.width,
+        card: card.width,
+        right: link.right,
+        gridRight: grid.right,
+      };
+    });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const phone = await widths();
+  expect(phone.link).toBeCloseTo(phone.card, 0);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const desktop = await widths();
+  expect(desktop.link).toBeLessThan(desktop.card / 2);
+  expect(desktop.right).toBeCloseTo(desktop.gridRight, 0);
+});
