@@ -12,7 +12,7 @@ test("shows each Project card in order with its description and stack", async ({
   await expect(cards(page)).toHaveText([
     /think fast jev\s+A benchmark of decision models against LLMs on crypto market questions\.\s+Python/,
     /life, here\s+Backend and AWS infrastructure for Sunway Property's Life, Here campaign site\.\s+Python\s+Django/,
-    /bytesize\s+A self-hosted URL shortener with fast redirects and visit analytics by location\.\s+Ruby\s+Rails\s+TypeScript\s+React/,
+    /foresight\s+Full-stack work on Foresight, a social-first on-chain prediction market, from trading UI to market resolution\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
     /gambit\s+AI launchpad that tokenizes chess agents, making market cap their ELO\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
   ]);
 });
@@ -122,17 +122,13 @@ test("opens a Project's source, or its site when the code is private, from a cli
   for (const [card, source] of [
     [0, "https://github.com/amadzai/think-fast-jev"],
     [1, "https://lifehere.sunwayproperty.com/"],
-    [2, "https://github.com/amadzai/bytesize"],
+    [2, "https://foresight.now/"],
   ] as const) {
     await cards(page).nth(card).scrollIntoViewIfNeeded();
     for (const part of ["img", "h3", "p", "ul"]) {
       expect(await target(part, card), part).toBe(source);
     }
   }
-  // The links keep their own targets.
-  expect(await target("a:text('Live site')", 2)).toBe(
-    "https://app.bytesize.now/",
-  );
 });
 
 test("shows the cards in two columns, stacked in one on phones", async ({
@@ -170,10 +166,7 @@ test("links each Project to its source when public, and to its live site when it
   expect(await links(1)).toEqual([
     ["Live site", "https://lifehere.sunwayproperty.com/"],
   ]);
-  expect(await links(2)).toEqual([
-    ["Live site", "https://app.bytesize.now/"],
-    ["GitHub", "https://github.com/amadzai/bytesize"],
-  ]);
+  expect(await links(2)).toEqual([["Live site", "https://foresight.now/"]]);
   expect(await links(3)).toEqual([
     ["GitHub", "https://github.com/amadzai/gambit"],
   ]);

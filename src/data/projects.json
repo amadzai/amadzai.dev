@@ -20,15 +20,14 @@
     "cover": "../assets/covers/life-here.jpg"
   },
   {
-    "id": "bytesize",
+    "id": "foresight",
     "order": 3,
-    "name": "bytesize",
-    "description": "A self-hosted URL shortener with fast redirects and visit analytics by location.",
-    "stack": ["Ruby", "Rails", "TypeScript", "React"],
-    "site": "https://app.bytesize.now/",
-    "source": "https://github.com/amadzai/bytesize",
+    "name": "foresight",
+    "description": "Full-stack work on Foresight, a social-first on-chain prediction market, from trading UI to market resolution.",
+    "stack": ["TypeScript", "NestJS", "Next.js", "Solidity"],
+    "site": "https://foresight.now/",
     "corner": "red",
-    "cover": "../assets/covers/bytesize.jpg"
+    "cover": "../assets/covers/foresight.jpg"
   },
   {
     "id": "gambit",
