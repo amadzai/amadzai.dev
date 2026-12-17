@@ -24,10 +24,11 @@ const work = defineCollection({
         // Hover colour for the company name, from the logo; keep it at 3:1 or more on paper.
         brand: z.string().regex(/^#[0-9a-f]{6}$/i, "Use a #rrggbb colour"),
         start: month,
-        end: month,
+        // Leave out for a role still held; it shows as Present.
+        end: month.optional(),
         logo: image(),
       })
-      .refine(({ start, end }) => end >= start, "end is before start"),
+      .refine(({ start, end }) => !end || end >= start, "end is before start"),
 });
 
 // The id is the GitHub repo name, so Recent commits can match a repo to its card.

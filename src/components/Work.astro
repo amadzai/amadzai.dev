@@ -53,7 +53,12 @@ const isoMonth = (date: Date) => date.toISOString().slice(0, 7);
         </p>{" "}
         <span class="text-[15px] font-medium tabular-nums tablet:col-start-2 tablet:pl-2.5 phone:col-start-2">
           <time datetime={isoMonth(data.start)}>{formatMonth(data.start)}</time>{" "}
-          – <time datetime={isoMonth(data.end)}>{formatMonth(data.end)}</time>
+          –{" "}
+          {data.end ? (
+            <time datetime={isoMonth(data.end)}>{formatMonth(data.end)}</time>
+          ) : (
+            "Present"
+          )}
         </span>
       </li>
     ))}
