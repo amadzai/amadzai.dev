@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import Projects from "../components/Projects.astro";
+import ContactDialog from "../components/ContactDialog.astro";
+import { site } from "../data/site";
+---
+
+<Base
+  title={`Projects | ${site.name}`}
+  description={`Projects by ${site.name}: what each does, its stack, and links to the code or live site.`}
+>
+  <main>
+    <Projects all />
+  </main>
+  <ContactDialog />
+</Base>

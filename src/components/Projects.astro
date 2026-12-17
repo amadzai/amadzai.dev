@@ -4,17 +4,30 @@ import { getCollection } from "astro:content";
 import SectionHeading from "./SectionHeading.astro";
 import { stackColours } from "../data/stack";
 
-const projects = (await getCollection("projects")).toSorted(
+interface Props {
+  // The Projects page lists every Project; the home page shows the first few and links to it.
+  all?: boolean;
+}
+
+const { all = false } = Astro.props;
+const HOME_COUNT = 4;
+
+const sorted = (await getCollection("projects")).toSorted(
   (a, b) => a.data.order - b.data.order,
 );
+const projects = all ? sorted : sorted.slice(0, HOME_COUNT);
+const Title = all ? "h2" : "h3";
 
 // Drawn width of a Cover inside its 3px border: one column on phones, two columns up to the 1040px page width.
 const COVER_SIZES =
   "(max-width: 720px) calc(100vw - 38px), (max-width: 1072px) calc(50vw - 42px), 494px";
 ---
 
-<section aria-labelledby="projects" class="mt-22 phone:mt-16">
-  <SectionHeading id="projects" marker="square">
+<section
+  aria-labelledby="projects"
+  class:list={[all ? "mt-16 phone:mt-12" : "mt-22 phone:mt-16"]}
+>
+  <SectionHeading id="projects" marker="square" level={all ? 1 : 2}>
     projects
   </SectionHeading>
   <div class="mt-8 grid grid-cols-2 gap-x-10 gap-y-12 phone:grid-cols-1 phone:gap-y-14">
@@ -30,9 +43,9 @@ const COVER_SIZES =
             class="block size-full object-cover"
           />
         </div>
-        <h3 class="mt-4.5 text-[28px] font-extrabold wrap-anywhere">
+        <Title class="mt-4.5 text-[28px] font-extrabold wrap-anywhere">
           {data.name}
-        </h3>{" "}
+        </Title>{" "}
         <p class="mt-1 max-w-[40ch] text-[17px] leading-[1.4] phone:text-balance">
           {data.description}
         </p>{" "}
@@ -81,6 +94,17 @@ const COVER_SIZES =
       </article>
     ))}
   </div>
+  {!all && (
+    <div class="mt-12 flex justify-end">
+      {/* The site's own page, so it stays in this tab. */}
+      <a
+        href="/projects"
+        class="press tap rounded-full border-3 border-ink px-4 py-1.5 font-medium whitespace-nowrap hover:bg-blue-fill hover:text-white"
+      >
+        All projects
+      </a>
+    </div>
+  )}
 </section>
 
 <style>

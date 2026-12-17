@@ -38,5 +38,37 @@
     "source": "https://github.com/amadzai/gambit",
     "corner": "blue",
     "cover": "../assets/covers/gambit.jpg"
+  },
+  {
+    "id": "bytesize",
+    "order": 5,
+    "name": "bytesize",
+    "description": "A self-hosted URL shortener with fast redirects and visit analytics by location.",
+    "stack": ["Ruby", "Rails", "TypeScript", "React"],
+    "site": "https://app.bytesize.now/",
+    "source": "https://github.com/amadzai/bytesize",
+    "corner": "red",
+    "cover": "../assets/covers/bytesize.jpg"
+  },
+  {
+    "id": "swap-price-resolver",
+    "order": 6,
+    "name": "swap price resolver",
+    "description": "A Rails API that finds a DEX swap's price from its transaction hash, using GeckoTerminal trades.",
+    "stack": ["Ruby", "Rails"],
+    "source": "https://github.com/amadzai/swap-price-resolver",
+    "corner": "yellow",
+    "cover": "../assets/covers/swap-price-resolver.jpg"
+  },
+  {
+    "id": "amadzai.dev",
+    "order": 7,
+    "name": "amadzai.dev",
+    "description": "The portfolio you're on, built with Astro.",
+    "stack": ["TypeScript", "Astro"],
+    "site": "https://amadzai.dev/",
+    "source": "https://github.com/amadzai/amadzai.dev",
+    "corner": "blue",
+    "cover": "../assets/covers/amadzai-dev.jpg"
   }
 ]

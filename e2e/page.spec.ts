@@ -27,20 +27,27 @@ test("shows the name, intro and contact links", async ({ page }) => {
   }
 });
 
-test("opens every link in a new tab, except the logo's link home", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const targets = await page
-    .getByRole("link")
-    .evaluateAll((links) =>
-      links
-        .filter((a) => a.getAttribute("href") !== "/")
-        .map((a) => a.getAttribute("target")),
-    );
-  expect(targets.length).toBeGreaterThan(0);
-  expect(new Set(targets)).toEqual(new Set(["_blank"]));
-});
+for (const path of ["/", "/projects"]) {
+  test(`opens every link that leaves the site in a new tab, and the site's own pages in this one, on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const links = await page
+      .getByRole("link")
+      .evaluateAll((all) =>
+        all.map((a) => [
+          a.getAttribute("href")?.startsWith("/") ?? false,
+          a.getAttribute("target"),
+        ]),
+      );
+    const away = links.filter(([own]) => !own).map(([, target]) => target);
+    const own = links.filter(([isOwn]) => isOwn).map(([, target]) => target);
+    expect(away.length).toBeGreaterThan(0);
+    expect(new Set(away)).toEqual(new Set(["_blank"]));
+    expect(own.length).toBeGreaterThan(0);
+    expect(new Set(own)).toEqual(new Set([null]));
+  });
+}
 
 test("has no content wider than a 320px screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

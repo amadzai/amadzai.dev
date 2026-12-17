@@ -82,13 +82,17 @@ Astro.csp?.insertScriptHash(
         <a href="/" aria-label={`${site.name}, home`} class="tap z-10">
           <Mark aria-hidden="true" class="mark size-8" />
         </a>
-        {/* Pages still to come: named now, links once they exist. */}
+        {/* The site's own pages stay in this tab. A red underline marks the page you're on. Above the hero, like the logo. */}
         <nav aria-label="Pages" class="flex gap-5">
-          {["Projects"].map((page) => (
-            <span aria-disabled="true" class="cursor-not-allowed opacity-45">
-              {page}
-            </span>
-          ))}
+          <a
+            href="/projects"
+            aria-current={
+              Astro.url.pathname.startsWith("/projects") ? "page" : undefined
+            }
+            class="tap z-10 underline decoration-transparent decoration-3 underline-offset-6 transition-colors hover:decoration-red aria-[current=page]:decoration-red"
+          >
+            Projects
+          </a>
         </nav>
       </header>
       <slot />

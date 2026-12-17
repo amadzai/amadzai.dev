@@ -93,7 +93,7 @@ test("serves the favicons, share image and robots file", async ({
   expect(await robots.text()).toMatch(/User-agent: \*\s+Allow: \//);
 });
 
-test("the top bar's logo goes home, beside the pages still to come", async ({
+test("the top bar's logo goes home, beside a link to the Projects page", async ({
   page,
 }) => {
   await page.goto("/");
@@ -103,9 +103,13 @@ test("the top bar's logo goes home, beside the pages still to come", async ({
   await expect(home.locator("svg")).toBeVisible();
 
   const pages = bar.getByRole("navigation", { name: "Pages" });
-  await expect(pages).toHaveText("Projects");
-  // Named, but not links until the pages exist.
-  await expect(pages.getByRole("link")).toHaveCount(0);
+  const projects = pages.getByRole("link", { name: "Projects" });
+  await expect(pages.getByRole("link")).toHaveCount(1);
+  await expect(projects).not.toHaveAttribute("aria-current");
+
+  await projects.click();
+  await expect(page).toHaveURL(/\/projects\/?$/);
+  await expect(projects).toHaveAttribute("aria-current", "page");
 });
 
 test("the footer shows the logo with the name and the year", async ({
@@ -145,6 +149,7 @@ test("lists the pages in a sitemap that robots.txt and the head point to", async
   expect(index).toContain("<loc>https://amadzai.dev/sitemap-0.xml</loc>");
   const pages = await (await request.get("/sitemap-0.xml")).text();
   expect(pages).toContain("<loc>https://amadzai.dev/</loc>");
+  expect(pages).toMatch(/<loc>https:\/\/amadzai\.dev\/projects\/?<\/loc>/);
 
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toMatch(

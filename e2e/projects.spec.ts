@@ -184,3 +184,36 @@ test("wakes a card's cover when one of its links has keyboard focus, as on hover
 
   await expect(cover).toHaveCSS("scale", "1.04");
 });
+
+test("shows the first four Projects at home, with a link to all of them", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(cards(page)).toHaveCount(4);
+  const all = page
+    .getByRole("region", { name: "projects" })
+    .getByRole("link", { name: "All projects" });
+  await expect(all).toHaveAttribute("href", "/projects");
+
+  await all.click();
+  await expect(page).toHaveURL(/\/projects\/?$/);
+});
+
+test("lists every Project on the Projects page, under the page's own heading", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+  await expect(page).toHaveTitle("Projects | Amad Zai");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("projects");
+  await expect(cards(page).getByRole("heading", { level: 2 })).toHaveText([
+    "think fast jev",
+    "life, here",
+    "foresight",
+    "gambit",
+    "bytesize",
+    "swap price resolver",
+    "amadzai.dev",
+  ]);
+  // Already on the full list: no link to it.
+  await expect(page.getByRole("link", { name: "All projects" })).toHaveCount(0);
+});

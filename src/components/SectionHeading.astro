@@ -2,16 +2,19 @@
 interface Props {
   id: string;
   marker: "circle" | "square" | "triangle";
+  // 1 where the section is the whole page.
+  level?: 1 | 2;
 }
 
-const { id, marker } = Astro.props;
+const { id, marker, level = 2 } = Astro.props;
+const Heading = `h${level}` as const;
 ---
 
 <div class="heading relative flex items-center gap-4 pb-4.5">
   <span class:list={["marker", marker]}></span>
-  <h2 {id} class="text-[clamp(32px,5vw,48px)] font-extrabold lowercase">
+  <Heading {id} class="text-[clamp(32px,5vw,48px)] font-extrabold lowercase">
     <slot />
-  </h2>
+  </Heading>
   {/* The rule tapers to a vanishing point with a low sun, like the hero. */}
   <span class="rule taper" aria-hidden="true"></span>
 </div>

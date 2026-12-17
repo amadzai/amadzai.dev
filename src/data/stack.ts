@@ -1,4 +1,5 @@
 import {
+  siAstro,
   siDjango,
   siNestjs,
   siNextdotjs,
@@ -33,6 +34,8 @@ export const stackColours = {
   Rails: pill(siRubyonrails),
   // A dusky teal rather than React's pale cyan, so it can take white text like the others (about 4.6:1).
   React: { ...pill(siReact), colour: "#2f7f94" },
+  // A dusky purple rather than Astro's bright violet, to sit with the palette (white text at about 6.5:1).
+  Astro: { ...pill(siAstro), colour: "#7b4a93" },
 } as const;
 
 export type StackName = keyof typeof stackColours;
