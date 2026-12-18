@@ -23,7 +23,7 @@
     "id": "foresight",
     "order": 3,
     "name": "foresight",
-    "description": "Full-stack work on Foresight, a social-first on-chain prediction market, from trading UI to market resolution.",
+    "description": "Full-stack work on Foresight, a social-first on-chain prediction market.",
     "stack": ["TypeScript", "NestJS", "Next.js", "Solidity"],
     "site": "https://foresight.now/",
     "corner": "red",

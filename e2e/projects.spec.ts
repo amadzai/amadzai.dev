@@ -12,7 +12,7 @@ test("shows each Project card in order with its description and stack", async ({
   await expect(cards(page)).toHaveText([
     /think fast jev\s+A benchmark of decision models against LLMs on crypto market questions\.\s+Python/,
     /life, here\s+Backend and AWS infrastructure for Sunway Property's Life, Here campaign site\.\s+Python\s+Django/,
-    /foresight\s+Full-stack work on Foresight, a social-first on-chain prediction market, from trading UI to market resolution\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
+    /foresight\s+Full-stack work on Foresight, a social-first on-chain prediction market\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
     /gambit\s+AI launchpad that tokenizes chess agents, making market cap their ELO\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
   ]);
 });
