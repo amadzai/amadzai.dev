@@ -1,4 +1,4 @@
-import { readReply } from "./reply";
+import { isTextList, readReply, type Ending } from "./reply";
 
 // lulu's address, set at build time in astro.config.mjs, which allows the same one in the security policy.
 declare const LULU_URL: string;
@@ -29,8 +29,7 @@ export async function fetchSettings(): Promise<Settings> {
   } = await response.json();
   const maxLength = limits?.message_chars;
   const isReadable =
-    Array.isArray(questions) &&
-    questions.every((question) => typeof question === "string") &&
+    isTextList(questions) &&
     Number.isInteger(maxLength) &&
     maxLength > 0 &&
     (siteKey === undefined || typeof siteKey === "string");
@@ -38,13 +37,13 @@ export async function fetchSettings(): Promise<Settings> {
   return { questions, maxLength, siteKey };
 }
 
-// Sends one question and hands over the answer piece by piece. Returns the kind of reply.
+// Sends one question and hands over the answer piece by piece. Returns how the reply ended.
 // Throws when lulu rejects it, can't be reached, or stops before the end.
 export async function ask(
   question: string,
   token: string | undefined,
   onText: (piece: string) => void,
-): Promise<string> {
+): Promise<Ending> {
   const connection = new AbortController();
   const giveUp = () => connection.abort(new Error("lulu went silent"));
   let silence = setTimeout(giveUp, SILENCE_TIMEOUT_MS);

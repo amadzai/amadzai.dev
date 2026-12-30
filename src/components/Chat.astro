@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import broke from "../assets/lulu/broke.webp";
 import icon from "../assets/lulu/icon.webp";
+import nap from "../assets/lulu/nap.webp";
 import ball from "../assets/lulu/wait-ball.webp";
 import cat from "../assets/lulu/wait-cat.webp";
 
@@ -84,7 +85,14 @@ import cat from "../assets/lulu/wait-cat.webp";
     <p class="visitor"></p>
   </template>
   <template data-view="answer">
-    <div class="answer"></div>
+    <div class="rich answer"></div>
+  </template>
+  <template data-view="questions">
+    <ul class="questions"></ul>
+  </template>
+  <template data-view="nap">
+    <Image src={nap} alt="" loading="eager" class="snooze mx-auto w-47.5" />
+    <div class="rich said"></div>
   </template>
   {/* The bot check shows under her, when Cloudflare needs the visitor. */}
   <template data-view="waiting">
@@ -186,7 +194,7 @@ import cat from "../assets/lulu/wait-cat.webp";
   }
 
   .visitor,
-  .answer {
+  .rich {
     /* Line breaks stay, and a long word wraps. */
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -209,41 +217,41 @@ import cat from "../assets/lulu/wait-cat.webp";
     border-radius: 0 20px 0 0;
   }
 
-  /* The parts of an answer, made in lib/markdown. */
-  .answer > :global(* + *) {
+  /* The parts of lulu's text, made in lib/markdown. */
+  .rich > :global(* + *) {
     margin-top: 9px;
   }
 
-  .answer :global(strong) {
+  .rich :global(strong) {
     font-weight: 800;
   }
 
-  .answer :global(code) {
+  .rich :global(code) {
     padding: 0 4px;
     background: var(--color-mute);
     font-family: ui-monospace, monospace;
     font-size: 0.86em;
   }
 
-  .answer :global(:is(ul, ol)) {
+  .rich :global(:is(ul, ol)) {
     padding-left: 1.3em;
   }
 
-  .answer :global(ul) {
+  .rich :global(ul) {
     list-style: square;
   }
 
-  .answer :global(ol) {
+  .rich :global(ol) {
     list-style: decimal;
   }
 
-  .answer :global(a) {
+  .rich :global(a) {
     text-decoration: underline 2px var(--color-blue);
     text-underline-offset: 3px;
     transition: color 0.2s;
   }
 
-  .answer :global(a:is(:hover, :focus-visible)) {
+  .rich :global(a:is(:hover, :focus-visible)) {
     color: var(--color-blue);
   }
 
@@ -349,6 +357,17 @@ import cat from "../assets/lulu/wait-cat.webp";
     }
   }
 
+  .snooze {
+    transform-origin: 50% 100%;
+    animation: snooze 3.4s ease-in-out infinite;
+  }
+
+  @keyframes snooze {
+    50% {
+      scale: 1.02 1.045;
+    }
+  }
+
   .wobble {
     transform-origin: 50% 100%;
     animation: wobble 0.7s ease-out;
@@ -433,8 +452,9 @@ import cat from "../assets/lulu/wait-cat.webp";
     button.type = "button";
     button.textContent = text;
     button.addEventListener("click", () => {
+      if (isAnswering) return;
       send(text);
-      // The question is gone now, and focus with it. On phones the text box would bring up the keyboard.
+      // The greeting's questions are gone now, and focus with them. On phones the text box would bring up the keyboard.
       (phone.matches ? chat : input).focus();
     });
     item.append(button);
@@ -482,7 +502,7 @@ import cat from "../assets/lulu/wait-cat.webp";
     delete chat.dataset.talking;
     log.replaceChildren(copy("greeting"));
     // Fetched now: tangled Lulu has to show when the connection is gone.
-    for (const view of ["waiting", "broke"])
+    for (const view of ["waiting", "nap", "broke"])
       for (const picture of template(view).querySelectorAll("img"))
         new Image().src = picture.getAttribute("src")!;
     settings = loadSettings();
@@ -490,8 +510,13 @@ import cat from "../assets/lulu/wait-cat.webp";
     settings.catch(() => {});
   };
 
-  // Gets the answer to one question into the log. Throws when anything on the way fails.
-  const answer = async (text: string, waiting: Element) => {
+  // Gets lulu's reply to one question into the log: into the bubble, unless she is napping.
+  // Throws when anything on the way fails, leaving in the bubble what had arrived.
+  const answer = async (
+    text: string,
+    waiting: Element,
+    bubble: HTMLElement,
+  ) => {
     const { siteKey } = await (settings ??= loadSettings());
     const [{ ask }, { render }] = await Promise.all([
       import("../lib/lulu"),
@@ -506,16 +531,39 @@ import cat from "../assets/lulu/wait-cat.webp";
         scrollToEnd();
       });
     }
-    const bubble = copy("answer").querySelector("div")!;
     let written = "";
-    await ask(text, token, (piece) =>
+    const { kind, questions } = await ask(text, token, (piece) =>
       follow(() => {
         if (waiting.isConnected) waiting.replaceWith(bubble);
         written += piece;
         render(written, bubble, true);
       }),
     );
-    follow(() => render(written, bubble, false));
+    if (kind === "error") {
+      // lulu's own apology is the last paragraph. The Chat has one too, and says it once.
+      const kept = written
+        .split(/\n\s*\n/)
+        .slice(0, -1)
+        .join("\n\n");
+      if (kept.trim()) render(kept, bubble, true);
+      else bubble.remove();
+      throw new Error("lulu's reply: something failed on her side");
+    }
+    if (kind === "rate_limited" || kind === "resting") {
+      const napping = copy("nap");
+      const said = napping.querySelector("div")!;
+      render(written, said, false);
+      follow(() => bubble.replaceWith(napping));
+      status.textContent = said.innerText;
+      return;
+    }
+    follow(() => {
+      render(written, bubble, false);
+      if (!questions.length) return;
+      const list = copy("questions").querySelector("ul")!;
+      list.append(...questions.map(question));
+      bubble.after(list);
+    });
     // Not textContent, which runs the lines of a list together.
     status.textContent = bubble.innerText;
   };
@@ -531,14 +579,18 @@ import cat from "../assets/lulu/wait-cat.webp";
     const asked = copy("question").querySelector("p")!;
     asked.textContent = text;
     const waiting = copy("waiting").querySelector("[data-waiting]")!;
+    const bubble = copy("answer").querySelector("div")!;
     log.append(asked, waiting);
     scrollToEnd();
     try {
-      await answer(text, waiting);
+      await answer(text, waiting, bubble);
     } catch (error) {
       console.error("lulu couldn't answer.", error);
       const broke = copy("broke");
-      status.textContent = broke.querySelector("p")!.textContent;
+      const failure = broke.querySelector("p")!.textContent;
+      status.textContent = bubble.isConnected
+        ? `${bubble.innerText}\n${failure}`
+        : failure;
       follow(() => log.append(broke));
     } finally {
       waiting.remove();

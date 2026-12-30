@@ -194,7 +194,7 @@ for (const [failing, broken] of [
     await open(page);
     await ask(page, "First try?");
     await expect(failure(page)).toBeVisible();
-    await expect(announced(page)).toHaveText(
+    await expect(announced(page)).toContainText(
       "Oops, something went wrong. Please try again.",
     );
     await expect(waiting(page)).toHaveCount(0);

@@ -31,8 +31,8 @@ export async function fakeSettings(
 export const event = (name: string, data: object) =>
   `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
 
-export const reply = (text: string, kind = "answered") =>
-  event("text", { text }) + event("done", { kind });
+export const reply = (text: string, kind = "answered", extra: object = {}) =>
+  event("text", { text }) + event("done", { kind, ...extra });
 
 interface Question {
   turns: unknown;
