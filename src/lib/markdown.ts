@@ -34,7 +34,7 @@ const OPEN = [
 ] as const;
 // The address may hold one level of brackets.
 const LINK = /\[([^\][]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/y;
-const OPEN_LINK = /\[([^\][]*)(?:\](?:\((?:[^()\s]|\([^()\s]*\)?)*)?)?$/y;
+const OPEN_LINK = /\[([^\][]*)(?:\](?:\((?!\))\S*)?)?$/y;
 
 const matchAt = (pattern: RegExp, text: string, index: number) => {
   pattern.lastIndex = index;

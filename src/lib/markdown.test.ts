@@ -220,6 +220,13 @@ describe("half-written answers", () => {
       expect(() => parse(marker.repeat(5000), true), marker).not.toThrow();
   });
 
+  test("are read quickly when a link's address never closes its brackets", () => {
+    const text = `[a](${"(ab".repeat(16)} b`;
+    const start = performance.now();
+    expect(words(parse(text, true))).toBe(text);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+
   test("never flash their markers, wherever the text is cut", () => {
     for (let cut = 1; cut <= ANSWER.length; cut++) {
       const text = ANSWER.slice(0, cut);
