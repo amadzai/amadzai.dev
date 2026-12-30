@@ -13,8 +13,6 @@ import icon from "../assets/lulu/icon.webp";
   hidden
   aria-label="Chat with Lulu"
   aria-haspopup="dialog"
-  aria-expanded="false"
-  aria-controls="chat"
   class="fixed right-[max(22px,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 size-24 cursor-pointer rounded-full phone:right-[max(1rem,env(safe-area-inset-right))] phone:bottom-[max(1rem,env(safe-area-inset-bottom))] phone:size-18"
 >
   <Image
@@ -78,9 +76,14 @@ import icon from "../assets/lulu/icon.webp";
 </dialog>
 
 <style>
+  /* The open Chat takes her place; its X brings her back. */
+  #chat-button:has(+ dialog[open]) {
+    visibility: hidden;
+  }
+
   dialog {
-    /* The gap below leaves room for the tail and Lulu's button. */
-    --below: 138px;
+    /* Room for the tail, which ends where Lulu's button was. */
+    --below: 58px;
     position: fixed;
     inset: auto max(22px, env(safe-area-inset-right)) var(--below) auto;
     z-index: 20;
@@ -106,7 +109,7 @@ import icon from "../assets/lulu/icon.webp";
     flex-direction: column;
   }
 
-  /* The speech bubble's tail, pointing down at Lulu. */
+  /* The speech bubble's tail. */
   dialog::after {
     content: "";
     position: absolute;
@@ -253,10 +256,6 @@ import icon from "../assets/lulu/icon.webp";
       padding-left: 16px;
       border-radius: 0;
     }
-
-    #chat-button:has(+ dialog[open]) {
-      visibility: hidden;
-    }
   }
 </style>
 
@@ -319,7 +318,6 @@ import icon from "../assets/lulu/icon.webp";
   const open = (from: HTMLElement) => {
     opener = from;
     present();
-    lulu.setAttribute("aria-expanded", "true");
     if (settings) return;
     show("greeting");
     settings = loadSettings();
@@ -337,7 +335,7 @@ import icon from "../assets/lulu/icon.webp";
     }
   });
 
-  lulu.addEventListener("click", () => (chat.open ? chat.close() : open(lulu)));
+  lulu.addEventListener("click", () => open(lulu));
   chat
     .querySelector("[data-closes]")!
     .addEventListener("click", () => chat.close());
@@ -351,7 +349,6 @@ import icon from "../assets/lulu/icon.webp";
   // Runs after any way of closing. When only switching between panel and modal, it is open again by now.
   chat.addEventListener("close", () => {
     if (chat.open) return;
-    lulu.setAttribute("aria-expanded", "false");
     opener.focus();
   });
 

@@ -91,7 +91,7 @@ for (const [failing, respond] of [
     expect(text.x + text.width / 2).toBeCloseTo(panel.x + panel.width / 2, 0);
 
     // The next opening starts over, and lulu is back.
-    await lulu(page).click();
+    await chat(page).getByRole("button", { name: "Close" }).click();
     await page.unroute(`${LULU}/config`);
     await fakeSettings(page);
     await lulu(page).click();
@@ -146,26 +146,28 @@ test("opens without breaking the page's security policy", async ({ page }) => {
   ).toEqual([]);
 });
 
-test("on a computer, opens above Lulu, leaves the page usable, and closes when she is clicked again", async ({
+test("on a computer, takes the place of Lulu's button and leaves the page usable", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(lulu(page)).toHaveAttribute("aria-expanded", "false");
-  await lulu(page).click();
-  await expect(lulu(page)).toHaveAttribute("aria-expanded", "true");
-  await expect(message(page)).toBeFocused();
-  const panel = await box(chat(page));
   const button = await box(lulu(page));
+  await lulu(page).click();
+  await expect(message(page)).toBeFocused();
+  await expect(page.locator("#chat-button")).toBeHidden();
+  // Down in the corner she left, but all on screen.
+  const panel = await box(chat(page));
+  const bottom = panel.y + panel.height;
   expect(panel.y).toBeGreaterThanOrEqual(0);
-  expect(panel.y + panel.height).toBeLessThan(button.y);
+  expect(bottom).toBeGreaterThan(button.y);
+  expect(bottom).toBeLessThan(button.y + button.height);
 
-  // The page behind still answers: this link is a plain click away.
+  // The page behind still answers.
   await page.getByRole("button", { name: "Dark mode" }).click();
   await expect(chat(page)).toBeVisible();
 
-  await lulu(page).click();
+  await chat(page).getByRole("button", { name: "Close" }).click();
   await expect(chat(page)).toBeHidden();
-  await expect(lulu(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(lulu(page)).toBeVisible();
 });
 
 test("on a computer too short for the whole panel, keeps its X on screen", async ({
@@ -214,7 +216,7 @@ test("switches between the panel and the full screen when the window crosses the
   await expect(page.locator("#chat-button")).toBeHidden();
 
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(lulu(page)).toBeVisible();
+  await expect(page.locator("#chat:not(:modal)")).toBeVisible();
   await expect(message(page)).toHaveValue("half a question");
 });
 
