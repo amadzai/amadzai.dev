@@ -1,3 +1,4 @@
+import type { Turn } from "./conversation";
 import { isTextList, readReply, type Ending } from "./reply";
 
 // lulu's address, set at build time in astro.config.mjs, which allows the same one in the security policy.
@@ -37,10 +38,10 @@ export async function fetchSettings(): Promise<Settings> {
   return { questions, maxLength, siteKey };
 }
 
-// Sends one question and hands over the answer piece by piece. Returns how the reply ended.
+// Sends the conversation, which ends with the question, and hands over the answer piece by piece. Returns how the reply ended.
 // Throws when lulu rejects it, can't be reached, or stops before the end.
 export async function ask(
-  question: string,
+  turns: Turn[],
   token: string | undefined,
   onText: (piece: string) => void,
 ): Promise<Ending> {
@@ -54,7 +55,7 @@ export async function ask(
         "Content-Type": "application/json",
         ...(token && { "X-Turnstile-Token": token }),
       },
-      body: JSON.stringify({ turns: [{ role: "visitor", content: question }] }),
+      body: JSON.stringify({ turns }),
       signal: connection.signal,
     });
     if (!response.ok || !response.body)

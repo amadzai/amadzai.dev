@@ -411,6 +411,14 @@ import cat from "../assets/lulu/wait-cat.webp";
 </style>
 
 <script>
+  import {
+    recall,
+    remember,
+    turnsFor,
+    type Exchange,
+    type Reply,
+    type Turn,
+  } from "../lib/conversation";
   import type { Settings } from "../lib/lulu";
 
   // The site's phone breakpoint, as in global.css.
@@ -427,6 +435,8 @@ import cat from "../assets/lulu/wait-cat.webp";
   // Set while lulu's settings load and once they have; a failure clears it, so the next opening or message tries again.
   let settings: Promise<Settings> | undefined;
   let isAnswering = false;
+  const memory = recall();
+  let exchanges: Exchange[] = memory.exchanges;
 
   const template = (view: string) =>
     chat.querySelector<HTMLTemplateElement>(`template[data-view=${view}]`)!
@@ -495,77 +505,121 @@ import cat from "../assets/lulu/wait-cat.webp";
     }
   };
 
-  const open = (from: HTMLElement) => {
-    opener = from;
-    present();
+  // Shows how an exchange ended, at the end of the log: in the bubble, unless Lulu is napping.
+  // Returns the words to announce.
+  const conclude = async (
+    { kind, text, questions }: Reply,
+    bubble: HTMLElement,
+  ) => {
+    // With no text there is nothing to load, so a failure shows even when the connection is gone.
+    const markdown = text ? await import("../lib/markdown") : undefined;
+    const isError = kind === "error";
+    const nap =
+      kind === "rate_limited" || kind === "resting" ? copy("nap") : undefined;
+    const said = nap?.querySelector("div") ?? bubble;
+    const broke = copy("broke");
+    const failure = broke.querySelector("p")!.textContent;
+    follow(() => {
+      log.querySelector("[data-waiting]")?.remove();
+      markdown?.render(text, said, isError);
+      // It can hold an apology that `text` leaves out.
+      if (nap || !text) bubble.remove();
+      if (nap) log.append(nap);
+      else if (text && !bubble.isConnected) log.append(bubble);
+      if (questions.length) {
+        const list = copy("questions").querySelector("ul")!;
+        list.append(...questions.map(question));
+        log.append(list);
+      }
+      if (isError) log.append(broke);
+    });
+    // Not textContent, which runs the lines of a list together.
+    return [text && said.innerText, isError && failure]
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const showQuestion = (text: string) => {
+    const asked = copy("question").querySelector("p")!;
+    asked.textContent = text;
+    log.append(asked);
+  };
+
+  const newBubble = () => copy("answer").querySelector("div")!;
+
+  // Shows the conversation an earlier page kept. No message can be sent until it is all there.
+  const restore = async () => {
+    isAnswering = true;
+    chat.dataset.talking = "";
+    try {
+      for (const exchange of exchanges) {
+        showQuestion(exchange.question);
+        await conclude(exchange, newBubble());
+      }
+    } catch (error) {
+      console.error("Couldn't show the earlier conversation.", error);
+    } finally {
+      isAnswering = false;
+      scrollToEnd();
+    }
+  };
+
+  // Fills the panel the first time it shows on this page, and gets lulu's settings unless they are here.
+  const fill = () => {
+    if (!log.hasChildNodes()) {
+      if (exchanges.length) restore();
+      else log.append(copy("greeting"));
+      // Fetched now: tangled Lulu has to show when the connection is gone.
+      for (const view of ["waiting", "nap", "broke"])
+        for (const picture of template(view).querySelectorAll("img"))
+          new Image().src = picture.getAttribute("src")!;
+    }
     if (settings) return;
-    delete chat.dataset.talking;
-    log.replaceChildren(copy("greeting"));
-    // Fetched now: tangled Lulu has to show when the connection is gone.
-    for (const view of ["waiting", "nap", "broke"])
-      for (const picture of template(view).querySelectorAll("img"))
-        new Image().src = picture.getAttribute("src")!;
     settings = loadSettings();
     // Only the questions are missing, so the greeting stays; a message sent now tries again.
     settings.catch(() => {});
   };
 
-  // Gets lulu's reply to one question into the log: into the bubble, unless she is napping.
-  // Throws when anything on the way fails, leaving in the bubble what had arrived.
+  const open = (from: HTMLElement) => {
+    opener = from;
+    present();
+    fill();
+  };
+
+  // Gets lulu's reply to the last of the turns, handing over all of its text so far as it grows.
+  // Throws when anything on the way fails.
   const answer = async (
-    text: string,
-    waiting: Element,
-    bubble: HTMLElement,
-  ) => {
+    turns: Turn[],
+    check: HTMLElement,
+    onText: (written: string) => void,
+  ): Promise<Reply> => {
     const { siteKey } = await (settings ??= loadSettings());
-    const [{ ask }, { render }] = await Promise.all([
-      import("../lib/lulu"),
-      import("../lib/markdown"),
-    ]);
+    const { ask } = await import("../lib/lulu");
     let token: string | undefined;
     if (siteKey) {
       const { getToken } = await import("../lib/turnstile");
-      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
       token = await getToken(siteKey, check, () => {
         status.textContent = "Please complete the bot check.";
         scrollToEnd();
       });
     }
     let written = "";
-    const { kind, questions } = await ask(text, token, (piece) =>
-      follow(() => {
-        if (waiting.isConnected) waiting.replaceWith(bubble);
-        written += piece;
-        render(written, bubble, true);
-      }),
-    );
-    if (kind === "error") {
-      // lulu's own apology is the last paragraph. The Chat has one too, and says it once.
-      const kept = written
-        .split(/\n\s*\n/)
-        .slice(0, -1)
-        .join("\n\n");
-      if (kept.trim()) render(kept, bubble, true);
-      else bubble.remove();
-      throw new Error("lulu's reply: something failed on her side");
-    }
-    if (kind === "rate_limited" || kind === "resting") {
-      const napping = copy("nap");
-      const said = napping.querySelector("div")!;
-      render(written, said, false);
-      follow(() => bubble.replaceWith(napping));
-      status.textContent = said.innerText;
-      return;
-    }
-    follow(() => {
-      render(written, bubble, false);
-      if (!questions.length) return;
-      const list = copy("questions").querySelector("ul")!;
-      list.append(...questions.map(question));
-      bubble.after(list);
+    const ending = await ask(turns, token, (piece) => {
+      written += piece;
+      onText(written);
     });
-    // Not textContent, which runs the lines of a list together.
-    status.textContent = bubble.innerText;
+    if (ending.kind !== "error") return { ...ending, text: written };
+    // lulu's own apology is the last paragraph. The Chat has one too, and says it once.
+    const kept = written
+      .split(/\n\s*\n/)
+      .slice(0, -1)
+      .join("\n\n");
+    return { ...ending, text: kept.trim() && kept };
+  };
+
+  let isSaved = false;
+  const save = () => {
+    isSaved = remember({ isOpen: chat.open, exchanges });
   };
 
   const send = async (text: string) => {
@@ -576,26 +630,41 @@ import cat from "../assets/lulu/wait-cat.webp";
     // The first message takes the greeting's place.
     if (!("talking" in chat.dataset)) log.replaceChildren();
     chat.dataset.talking = "";
-    const asked = copy("question").querySelector("p")!;
-    asked.textContent = text;
+    showQuestion(text);
     const waiting = copy("waiting").querySelector("[data-waiting]")!;
-    const bubble = copy("answer").querySelector("div")!;
-    log.append(asked, waiting);
+    log.append(waiting);
     scrollToEnd();
+
+    const earlier = exchanges;
+    const bubble = newBubble();
+    const keep = (reply: Reply) => {
+      exchanges = [...earlier, { question: text, ...reply }];
+    };
+    // A failure until lulu finishes, which is also what the next page shows when the visitor leaves before that.
+    const keepUnfinished = (written: string) =>
+      keep({ kind: "error", text: written, questions: [] });
+    keepUnfinished("");
     try {
-      await answer(text, waiting, bubble);
+      const { render } = await import("../lib/markdown");
+      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
+      keep(
+        await answer(turnsFor(earlier, text), check, (written) => {
+          keepUnfinished(written);
+          follow(() => {
+            if (waiting.isConnected) waiting.replaceWith(bubble);
+            render(written, bubble, true);
+          });
+        }),
+      );
     } catch (error) {
       console.error("lulu couldn't answer.", error);
-      const broke = copy("broke");
-      const failure = broke.querySelector("p")!.textContent;
-      status.textContent = bubble.isConnected
-        ? `${bubble.innerText}\n${failure}`
-        : failure;
-      follow(() => log.append(broke));
+    }
+    try {
+      status.textContent = await conclude(exchanges.at(-1)!, bubble);
     } finally {
-      waiting.remove();
       isAnswering = false;
       submit.ariaDisabled = "false";
+      save();
     }
   };
 
@@ -631,4 +700,24 @@ import cat from "../assets/lulu/wait-cat.webp";
   });
 
   lulu.hidden = false;
+
+  // Left open on the last page. On phones it would cover the page they asked for. Focus stays with the page.
+  if (memory.isOpen && !phone.matches) {
+    chat.setAttribute("open", "");
+    fill();
+  }
+
+  // Also mid-answer, so the next page has what had arrived.
+  addEventListener("pagehide", save);
+
+  // The browser can bring this page back as it was left. If the visitor chatted on another since, start from that.
+  addEventListener("pageshow", ({ persisted }) => {
+    const { isOpen, exchanges: latest } = recall();
+    const isCurrent =
+      isOpen === chat.open &&
+      JSON.stringify(latest) === JSON.stringify(exchanges);
+    if (!persisted || !isSaved || isCurrent) return;
+    removeEventListener("pagehide", save);
+    location.reload();
+  });
 </script>

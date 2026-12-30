@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { finishEntrances } from "./entrances";
-import { fakeSettings, LULU } from "./lulu";
+import { fakeReplies, fakeSettings, LULU, reply } from "./lulu";
 
 const PHONE = { width: 375, height: 667 };
 
@@ -97,14 +97,16 @@ for (const [failing, respond] of [
       chat(page).getByText("What is Amad working on now?"),
     ).toBeVisible();
 
-    // The next opening starts over, and lulu is back.
+    // The next opening keeps it, and lulu is back.
     await chat(page).getByRole("button", { name: "Close" }).click();
     await page.unroute(`${LULU}/config`);
     await fakeSettings(page);
+    await fakeReplies(page, { body: reply("On MCPs.") });
     await lulu(page).click();
-    await expect(greeting(page)).toBeVisible();
-    await expect(chat(page).getByRole("listitem")).toHaveCount(2);
-    await expect(failure(page)).toHaveCount(0);
+    await expect(failure(page)).toBeVisible();
+    await message(page).fill("And now?");
+    await message(page).press("Enter");
+    await expect(chat(page).getByRole("log")).toContainText("On MCPs.");
   });
 }
 
