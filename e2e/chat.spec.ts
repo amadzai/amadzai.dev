@@ -4,8 +4,7 @@ import { fakeReplies, fakeSettings, LULU, reply } from "./lulu";
 
 const PHONE = { width: 375, height: 667 };
 
-const lulu = (page: Page) =>
-  page.getByRole("button", { name: "Chat with Lulu" });
+const lulu = (page: Page) => page.locator("#chat-button");
 const chat = (page: Page) =>
   page.getByRole("dialog", { name: "Chat with Lulu" });
 const message = (page: Page) =>
@@ -36,6 +35,7 @@ for (const path of ["/", "/projects"]) {
     page,
   }) => {
     await page.goto(path);
+    await expect(lulu(page)).toHaveAccessibleName("Chat with Lulu");
     await lulu(page).click();
 
     await expect(chat(page)).toContainText(
@@ -343,6 +343,6 @@ test.describe("without JavaScript", () => {
 
   test("offers no Lulu button", async ({ page }) => {
     await page.goto("/");
-    await expect(lulu(page)).toHaveCount(0);
+    await expect(lulu(page)).toBeHidden();
   });
 });

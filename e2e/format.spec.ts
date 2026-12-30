@@ -6,7 +6,7 @@ const log = (page: Page) => page.getByRole("log");
 
 const ask = async (page: Page) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat with Lulu" }).click();
+  await page.locator("#chat-button").click();
   const message = page.getByRole("textbox", { name: "Message" });
   await message.fill("Tell me about Amad");
   await message.press("Enter");

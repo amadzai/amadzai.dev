@@ -78,6 +78,7 @@ const COVER_SIZES =
         <a
           href={data.source ?? data.site}
           target="_blank"
+          data-opens-chat={data.opensChat}
           aria-hidden="true"
           tabindex="-1"
           class="absolute inset-0"
@@ -92,6 +93,18 @@ const COVER_SIZES =
             <a href={data.source} target="_blank" class="tap">
               GitHub
             </a>
+          )}{" "}
+          {/* Shown by the Chat's script: without it the button could do nothing. Last, so nothing moves as it appears. */}
+          {data.opensChat && (
+            <button
+              type="button"
+              hidden
+              data-opens-chat
+              aria-haspopup="dialog"
+              class="tap cursor-pointer"
+            >
+              Chat with Lulu
+            </button>
           )}
         </div>
       </article>
@@ -158,15 +171,14 @@ const COVER_SIZES =
   }
 
   /* On hover the text takes the underline's colour. */
-  .links a {
+  .links :is(a, button) {
     --line: color-mix(in srgb, var(--c) 75%, var(--color-ink));
     text-decoration: underline 3px var(--line);
     text-underline-offset: 4px;
     transition: color 0.2s;
   }
 
-  .links a:hover,
-  .links a:focus-visible {
+  .links :is(a, button):is(:hover, :focus-visible) {
     color: var(--line);
   }
   /* The Projects page enters like the hero: the heading as its name, then each card slides in, its corner popping last. */

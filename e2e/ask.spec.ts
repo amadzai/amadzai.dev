@@ -23,7 +23,7 @@ const waiting = (page: Page) => log(page).locator("[data-waiting]");
 
 const open = async (page: Page) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat with Lulu" }).click();
+  await page.locator("#chat-button").click();
   await expect(chat(page).getByRole("listitem")).toHaveCount(2);
 };
 
@@ -213,7 +213,7 @@ test("keeps the conversation when it is closed and opened again", async ({
   await ask(page, "What is Amad working on?");
   await expect(log(page).getByText("On MCPs.")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Chat with Lulu" }).click();
+  await page.locator("#chat-button").click();
   await expect(log(page).getByText("On MCPs.")).toBeVisible();
 });
 
