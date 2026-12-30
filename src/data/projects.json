@@ -14,7 +14,7 @@
     "order": 2,
     "name": "lulu",
     "description": "A personal chatbot that switches from stuffing to RAG.",
-    "stack": ["Python", "FastAPI", "LangGraph"],
+    "stack": ["Python", "FastAPI", "LangChain"],
     "source": "https://github.com/amadzai/lulu",
     "corner": "blue",
     "cover": "../assets/covers/lulu.jpg"
