@@ -84,7 +84,7 @@ import cat from "../assets/lulu/wait-cat.webp";
     <p class="visitor"></p>
   </template>
   <template data-view="answer">
-    <p class="answer"></p>
+    <div class="answer"></div>
   </template>
   {/* The bot check shows under her, when Cloudflare needs the visitor. */}
   <template data-view="waiting">
@@ -187,7 +187,7 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   .visitor,
   .answer {
-    /* Plain text keeps its line breaks, and a long word wraps. */
+    /* Line breaks stay, and a long word wraps. */
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -207,6 +207,44 @@ import cat from "../assets/lulu/wait-cat.webp";
     padding: 7px 16px 7px 12px;
     border: 3px solid var(--color-ink);
     border-radius: 0 20px 0 0;
+  }
+
+  /* The parts of an answer, made in lib/markdown. */
+  .answer > :global(* + *) {
+    margin-top: 9px;
+  }
+
+  .answer :global(strong) {
+    font-weight: 800;
+  }
+
+  .answer :global(code) {
+    padding: 0 4px;
+    background: var(--color-mute);
+    font-family: ui-monospace, monospace;
+    font-size: 0.86em;
+  }
+
+  .answer :global(:is(ul, ol)) {
+    padding-left: 1.3em;
+  }
+
+  .answer :global(ul) {
+    list-style: square;
+  }
+
+  .answer :global(ol) {
+    list-style: decimal;
+  }
+
+  .answer :global(a) {
+    text-decoration: underline 2px var(--color-blue);
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+
+  .answer :global(a:is(:hover, :focus-visible)) {
+    color: var(--color-blue);
   }
 
   .check {
@@ -455,7 +493,10 @@ import cat from "../assets/lulu/wait-cat.webp";
   // Gets the answer to one question into the log. Throws when anything on the way fails.
   const answer = async (text: string, waiting: Element) => {
     const { siteKey } = await (settings ??= loadSettings());
-    const { ask } = await import("../lib/lulu");
+    const [{ ask }, { render }] = await Promise.all([
+      import("../lib/lulu"),
+      import("../lib/markdown"),
+    ]);
     let token: string | undefined;
     if (siteKey) {
       const { getToken } = await import("../lib/turnstile");
@@ -465,14 +506,18 @@ import cat from "../assets/lulu/wait-cat.webp";
         scrollToEnd();
       });
     }
-    const bubble = copy("answer").querySelector("p")!;
+    const bubble = copy("answer").querySelector("div")!;
+    let written = "";
     await ask(text, token, (piece) =>
       follow(() => {
         if (waiting.isConnected) waiting.replaceWith(bubble);
-        bubble.append(piece);
+        written += piece;
+        render(written, bubble, true);
       }),
     );
-    status.textContent = bubble.textContent;
+    follow(() => render(written, bubble, false));
+    // Not textContent, which runs the lines of a list together.
+    status.textContent = bubble.innerText;
   };
 
   const send = async (text: string) => {
