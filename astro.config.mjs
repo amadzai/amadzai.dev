@@ -9,24 +9,33 @@ import tailwindcss from "@tailwindcss/vite";
 const LULU_URL = new URL(process.env.LULU_URL || "https://lulu.amadzai.dev")
   .origin;
 
+// Cloudflare's bot check, which the Chat loads when lulu asks for it.
+const TURNSTILE_URL = "https://challenges.cloudflare.com";
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://amadzai.dev",
   // Lists every page for search engines; robots.txt and the head point to it.
   integrations: [sitemap()],
   // A Content Security Policy: only this site's own files, the inline scripts and styles Astro hashes,
-  // and Cloudflare's Web Analytics beacon (injected on the live site) may load. The Chat may connect to lulu.
+  // and Cloudflare's Web Analytics beacon (injected on the live site) may load. The Chat may connect to lulu
+  // and show Cloudflare's bot check.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
         `connect-src 'self' https://cloudflareinsights.com ${LULU_URL}`,
+        `frame-src ${TURNSTILE_URL}`,
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
       ],
       scriptDirective: {
-        resources: ["'self'", "https://static.cloudflareinsights.com"],
+        resources: [
+          "'self'",
+          "https://static.cloudflareinsights.com",
+          TURNSTILE_URL,
+        ],
       },
       styleDirective: {
         // Inline style attributes, such as each pill's colour. They can't run code.

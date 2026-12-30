@@ -13,7 +13,9 @@ const message = (page: Page) =>
 const greeting = (page: Page) =>
   chat(page).getByText("Hi, I'm Lulu, Amad's cat.");
 const failure = (page: Page) =>
-  chat(page).getByText("Oops, something went wrong. Please try again.");
+  chat(page)
+    .getByRole("log")
+    .getByText("Oops, something went wrong. Please try again.");
 
 const box = async (locator: ReturnType<typeof chat>) =>
   (await locator.boundingBox())!;
@@ -89,6 +91,11 @@ for (const [failing, respond] of [
     const panel = await box(chat(page));
     const text = await box(failure(page));
     expect(text.x + text.width / 2).toBeCloseTo(panel.x + panel.width / 2, 0);
+
+    // What they asked stays.
+    await expect(
+      chat(page).getByText("What is Amad working on now?"),
+    ).toBeVisible();
 
     // The next opening starts over, and lulu is back.
     await chat(page).getByRole("button", { name: "Close" }).click();

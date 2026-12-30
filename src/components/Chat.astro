@@ -2,6 +2,8 @@
 import { Image } from "astro:assets";
 import broke from "../assets/lulu/broke.webp";
 import icon from "../assets/lulu/icon.webp";
+import ball from "../assets/lulu/wait-ball.webp";
+import cat from "../assets/lulu/wait-cat.webp";
 
 // The Chat with Lulu: her button at the bottom right of every page, and the panel it opens.
 ---
@@ -47,7 +49,16 @@ import icon from "../assets/lulu/icon.webp";
       &times;
     </button>
   </div>
-  <div data-log class="log" aria-live="polite"></div>
+  {/* A log is read out as it changes, which would be every piece of an answer, so the status below speaks instead. */}
+  <div
+    data-log
+    class="log"
+    role="log"
+    aria-live="off"
+    aria-label="Conversation"
+    tabindex="0"
+  ></div>
+  <p data-status role="status" class="sr-only"></p>
   <form class="ask">
     <input
       type="text"
@@ -56,7 +67,7 @@ import icon from "../assets/lulu/icon.webp";
       autocomplete="off"
       enterkeyhint="send"
     />
-    <button>Send</button>
+    <button aria-disabled="false">Send</button>
   </form>
 
   {/* Pictures inside a template aren't fetched until the script copies them into the log. */}
@@ -68,6 +79,22 @@ import icon from "../assets/lulu/icon.webp";
       Ask me about him.
     </p>
     <ul data-questions class="questions"></ul>
+  </template>
+  <template data-view="question">
+    <p class="visitor"></p>
+  </template>
+  <template data-view="answer">
+    <p class="answer"></p>
+  </template>
+  {/* The bot check shows under her, when Cloudflare needs the visitor. */}
+  <template data-view="waiting">
+    <div data-waiting>
+      <div class="relative mx-auto w-47.5">
+        <Image src={cat} alt="" loading="eager" class="rock w-full" />
+        <Image src={ball} alt="" loading="eager" class="ball" />
+      </div>
+      <div data-check class="check"></div>
+    </div>
   </template>
   <template data-view="broke">
     <Image src={broke} alt="" loading="eager" class="wobble mx-auto w-52.5" />
@@ -134,7 +161,7 @@ import icon from "../assets/lulu/icon.webp";
   }
 
   /* The greeting already shows her, larger. */
-  dialog:not([data-view="broke"]) .face {
+  dialog:not([data-talking]) .face {
     display: none;
   }
 
@@ -156,6 +183,37 @@ import icon from "../assets/lulu/icon.webp";
   .said {
     text-align: center;
     text-wrap: balance;
+  }
+
+  .visitor,
+  .answer {
+    /* Plain text keeps its line breaks, and a long word wraps. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .visitor {
+    align-self: flex-end;
+    max-width: 84%;
+    padding: 7px 12px 7px 16px;
+    border-radius: 20px 0 0 0;
+    background: var(--color-blue-fill);
+    color: white;
+  }
+
+  .answer {
+    align-self: flex-start;
+    max-width: 90%;
+    padding: 7px 16px 7px 12px;
+    border: 3px solid var(--color-ink);
+    border-radius: 0 20px 0 0;
+  }
+
+  .check {
+    display: grid;
+    justify-items: center;
+    /* Clear of her tail as she rocks. */
+    margin-top: 10px;
   }
 
   .questions :global(button) {
@@ -182,6 +240,7 @@ import icon from "../assets/lulu/icon.webp";
   }
 
   /* The log scrolls, so a ring outside a question would be cut off at its sides. */
+  .log:focus-visible,
   .questions :global(button:focus-visible),
   .ask button:focus-visible {
     outline-offset: -6px;
@@ -215,6 +274,41 @@ import icon from "../assets/lulu/icon.webp";
 
   .ask button:focus-visible {
     outline-color: white;
+  }
+
+  .ask button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .rock {
+    transform-origin: 50% 95%;
+    animation: rock 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes rock {
+    from {
+      rotate: -4deg;
+    }
+    to {
+      rotate: 4deg;
+    }
+  }
+
+  /* Drawn on a canvas the size of hers, so it sits right above her paws. */
+  .ball {
+    position: absolute;
+    inset: 0;
+    animation: bounce 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite alternate;
+  }
+
+  @keyframes bounce {
+    from {
+      translate: 0 5%;
+    }
+    to {
+      translate: 0 -5%;
+    }
   }
 
   .wobble {
@@ -260,23 +354,39 @@ import icon from "../assets/lulu/icon.webp";
 </style>
 
 <script>
+  import type { Settings } from "../lib/lulu";
+
   // The site's phone breakpoint, as in global.css.
   const phone = matchMedia("(max-width: 720px)");
   const chat = document.querySelector<HTMLDialogElement>("#chat")!;
   const lulu = document.querySelector<HTMLButtonElement>("#chat-button")!;
   const log = chat.querySelector("[data-log]")!;
+  const status = chat.querySelector("[data-status]")!;
   const input = chat.querySelector("input")!;
+  const submit = chat.querySelector(".ask button")!;
+  // Closer to the end than this, the visitor is reading along.
+  const NEAR_END_PX = 40;
   let opener: HTMLElement = lulu;
   // Set while lulu's settings load and once they have; a failure clears it, so the next opening or message tries again.
-  let settings: Promise<void> | undefined;
+  let settings: Promise<Settings> | undefined;
+  let isAnswering = false;
 
-  const show = (view: "greeting" | "broke") => {
-    chat.dataset.view = view;
-    log.replaceChildren(
-      chat
-        .querySelector<HTMLTemplateElement>(`template[data-view=${view}]`)!
-        .content.cloneNode(true),
-    );
+  const template = (view: string) =>
+    chat.querySelector<HTMLTemplateElement>(`template[data-view=${view}]`)!
+      .content;
+  const copy = (view: string) =>
+    template(view).cloneNode(true) as DocumentFragment;
+
+  const scrollToEnd = () => {
+    log.scrollTop = log.scrollHeight;
+  };
+
+  // Changes the log and keeps its end in view, unless the visitor scrolled up to read.
+  const follow = (change: () => void) => {
+    const isAtEnd =
+      log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_END_PX;
+    change();
+    if (isAtEnd) scrollToEnd();
   };
 
   const question = (text: string) => {
@@ -284,6 +394,11 @@ import icon from "../assets/lulu/icon.webp";
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = text;
+    button.addEventListener("click", () => {
+      send(text);
+      // The question is gone now, and focus with it. On phones the text box would bring up the keyboard.
+      (phone.matches ? chat : input).focus();
+    });
     item.append(button);
     return item;
   };
@@ -291,11 +406,18 @@ import icon from "../assets/lulu/icon.webp";
   const loadSettings = async () => {
     try {
       const { fetchSettings } = await import("../lib/lulu");
-      const { questions, maxLength } = await fetchSettings();
+      const loaded = await fetchSettings();
+      const { questions, maxLength, siteKey } = loaded;
       input.maxLength = maxLength;
       log
         .querySelector("[data-questions]")
         ?.replaceChildren(...questions.map(question));
+      // Ready for the first message, which tries again if this fails.
+      if (siteKey) {
+        const { loadTurnstile } = await import("../lib/turnstile");
+        loadTurnstile().catch(() => {});
+      }
+      return loaded;
     } catch (error) {
       settings = undefined;
       console.error("Couldn't load lulu's settings.", error);
@@ -319,20 +441,73 @@ import icon from "../assets/lulu/icon.webp";
     opener = from;
     present();
     if (settings) return;
-    show("greeting");
+    delete chat.dataset.talking;
+    log.replaceChildren(copy("greeting"));
+    // Fetched now: tangled Lulu has to show when the connection is gone.
+    for (const view of ["waiting", "broke"])
+      for (const picture of template(view).querySelectorAll("img"))
+        new Image().src = picture.getAttribute("src")!;
     settings = loadSettings();
     // Only the questions are missing, so the greeting stays; a message sent now tries again.
     settings.catch(() => {});
   };
 
-  chat.querySelector("form")!.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!input.value.trim()) return;
-    try {
-      await (settings ??= loadSettings());
-    } catch {
-      show("broke");
+  // Gets the answer to one question into the log. Throws when anything on the way fails.
+  const answer = async (text: string, waiting: Element) => {
+    const { siteKey } = await (settings ??= loadSettings());
+    const { ask } = await import("../lib/lulu");
+    let token: string | undefined;
+    if (siteKey) {
+      const { getToken } = await import("../lib/turnstile");
+      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
+      token = await getToken(siteKey, check, () => {
+        status.textContent = "Please complete the bot check.";
+        scrollToEnd();
+      });
     }
+    const bubble = copy("answer").querySelector("p")!;
+    await ask(text, token, (piece) =>
+      follow(() => {
+        if (waiting.isConnected) waiting.replaceWith(bubble);
+        bubble.append(piece);
+      }),
+    );
+    status.textContent = bubble.textContent;
+  };
+
+  const send = async (text: string) => {
+    if (isAnswering) return;
+    isAnswering = true;
+    submit.ariaDisabled = "true";
+    status.textContent = "";
+    // The first message takes the greeting's place.
+    if (!("talking" in chat.dataset)) log.replaceChildren();
+    chat.dataset.talking = "";
+    const asked = copy("question").querySelector("p")!;
+    asked.textContent = text;
+    const waiting = copy("waiting").querySelector("[data-waiting]")!;
+    log.append(asked, waiting);
+    scrollToEnd();
+    try {
+      await answer(text, waiting);
+    } catch (error) {
+      console.error("lulu couldn't answer.", error);
+      const broke = copy("broke");
+      status.textContent = broke.querySelector("p")!.textContent;
+      follow(() => log.append(broke));
+    } finally {
+      waiting.remove();
+      isAnswering = false;
+      submit.ariaDisabled = "false";
+    }
+  };
+
+  chat.querySelector("form")!.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || isAnswering) return;
+    input.value = "";
+    send(text);
   });
 
   lulu.addEventListener("click", () => open(lulu));
