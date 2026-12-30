@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import Chat from "../components/Chat.astro";
 import Footer from "../components/Footer.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Mark from "../assets/mark.svg";
@@ -84,7 +85,7 @@ for (const script of [savedThemeScript, waitForVisibleTabScript]) {
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <Font cssVariable="--font-jost" preload />
   </head>
-  <body class="bg-paper pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-24 pl-[max(1rem,env(safe-area-inset-left))] text-ink">
+  <body class="bg-paper pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-34 pl-[max(1rem,env(safe-area-inset-left))] text-ink phone:pb-28">
     <div class="dusk" aria-hidden="true"></div>
     <div class="mx-auto max-w-260">
       <header class="flex items-center justify-between text-[14px] font-medium">
@@ -109,6 +110,7 @@ for (const script of [savedThemeScript, waitForVisibleTabScript]) {
       <Footer />
     </div>
     <ThemeToggle />
+    <Chat />
     <script>
       // iOS Safari applies :active only under a touch listener; the press buttons use it on touch screens.
       document.addEventListener("touchstart", () => {}, { passive: true });

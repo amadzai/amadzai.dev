@@ -1,0 +1,365 @@
+---
+import { Image } from "astro:assets";
+import broke from "../assets/lulu/broke.webp";
+import icon from "../assets/lulu/icon.webp";
+
+// The Chat with Lulu: her button at the bottom right of every page, and the panel it opens.
+---
+
+{/* Hidden until the script runs: without it the button could do nothing. */}
+<button
+  type="button"
+  id="chat-button"
+  hidden
+  aria-label="Chat with Lulu"
+  aria-haspopup="dialog"
+  aria-expanded="false"
+  aria-controls="chat"
+  class="fixed right-[max(22px,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 size-24 cursor-pointer rounded-full phone:right-[max(1rem,env(safe-area-inset-right))] phone:bottom-[max(1rem,env(safe-area-inset-bottom))] phone:size-18"
+>
+  <Image
+    src={icon}
+    alt=""
+    width={96}
+    densities={[1, 2, 3]}
+    loading="eager"
+    class="size-full"
+  />
+</button>
+
+{/* tabindex -1: on phones the panel itself takes focus on open (see the script), not the X. */}
+<dialog id="chat" aria-label="Chat with Lulu" tabindex="-1">
+  <div class="top">
+    {/* The button's own picture, so it costs no extra request. */}
+    <Image
+      src={icon}
+      alt=""
+      width={96}
+      densities={[1, 2, 3]}
+      loading="eager"
+      class="face size-11.5"
+    />
+    <strong class="text-[26px] leading-none font-extrabold">lulu</strong>
+    <button
+      type="button"
+      data-closes
+      aria-label="Close"
+      class="press ml-auto size-11 flex-none cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold text-ink hover:bg-red-fill hover:text-white"
+    >
+      &times;
+    </button>
+  </div>
+  <div data-log class="log" aria-live="polite"></div>
+  <form class="ask">
+    <input
+      type="text"
+      aria-label="Message"
+      placeholder="Ask about Amad"
+      autocomplete="off"
+      enterkeyhint="send"
+    />
+    <button>Send</button>
+  </form>
+
+  {/* Pictures inside a template aren't fetched until the script copies them into the log. */}
+  <template data-view="greeting">
+    <Image src={icon} alt="" loading="eager" class="mx-auto w-40" />
+    <p class="said">
+      Hi, I'm Lulu, Amad's cat.
+      <br />
+      Ask me about him.
+    </p>
+    <ul data-questions class="questions"></ul>
+  </template>
+  <template data-view="broke">
+    <Image src={broke} alt="" loading="eager" class="wobble mx-auto w-52.5" />
+    <p class="said">Oops, something went wrong. Please try again.</p>
+  </template>
+</dialog>
+
+<style>
+  dialog {
+    /* The gap below leaves room for the tail and Lulu's button. */
+    --below: 138px;
+    position: fixed;
+    inset: auto max(22px, env(safe-area-inset-right)) var(--below) auto;
+    z-index: 20;
+    width: 372px;
+    height: min(590px, calc(100dvh - var(--below) - 16px));
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 3px solid var(--color-ink);
+    border-radius: 64px 0 0 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: -8px 8px 0 var(--color-shadow);
+    font-size: 17px;
+    line-height: 1.4;
+    outline: none;
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The speech bubble's tail, pointing down at Lulu. */
+  dialog::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 34px;
+    width: 44px;
+    height: 34px;
+    background: var(--color-ink);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px 26px;
+    border-bottom: 3px solid var(--color-ink);
+    border-radius: 61px 0 0 0;
+    background: var(--color-yellow-fill);
+    /* The yellow is the same day and night, so the name on it stays dark. */
+    color: #1b1916;
+  }
+
+  /* The greeting already shows her, larger. */
+  dialog:not([data-view="broke"]) .face {
+    display: none;
+  }
+
+  .log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+    padding: 20px 14px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .log > :global(*) {
+    flex: none;
+  }
+
+  .said {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .questions :global(button) {
+    width: 100%;
+    padding: 8px 2px;
+    border-top: 3px solid var(--color-ink);
+    text-align: left;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      padding 0.2s,
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .questions :global(li:last-child button) {
+    border-bottom: 3px solid var(--color-ink);
+  }
+
+  .questions :global(button:hover) {
+    padding-left: 10px;
+    background: var(--color-blue-fill);
+    color: white;
+  }
+
+  /* The log scrolls, so a ring outside a question would be cut off at its sides. */
+  .questions :global(button:focus-visible),
+  .ask button:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .ask {
+    display: flex;
+    border-top: 3px solid var(--color-ink);
+  }
+
+  .ask input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 12px;
+    outline: none;
+  }
+
+  .ask input::placeholder {
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  .ask button {
+    padding: 0 17px;
+    border-left: 3px solid var(--color-ink);
+    background: var(--color-red-fill);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .ask button:focus-visible {
+    outline-color: white;
+  }
+
+  .wobble {
+    transform-origin: 50% 100%;
+    animation: wobble 0.7s ease-out;
+  }
+
+  @keyframes wobble {
+    20% {
+      rotate: -6deg;
+    }
+    45% {
+      rotate: 5deg;
+    }
+    70% {
+      rotate: -3deg;
+    }
+  }
+
+  /* Phones: the script opens it as a modal, which fills the screen. */
+  @media (max-width: 720px) {
+    dialog {
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overscroll-behavior: contain;
+    }
+
+    dialog::after {
+      content: none;
+    }
+
+    .top {
+      padding-left: 16px;
+      border-radius: 0;
+    }
+
+    #chat-button:has(+ dialog[open]) {
+      visibility: hidden;
+    }
+  }
+</style>
+
+<script>
+  // The site's phone breakpoint, as in global.css.
+  const phone = matchMedia("(max-width: 720px)");
+  const chat = document.querySelector<HTMLDialogElement>("#chat")!;
+  const lulu = document.querySelector<HTMLButtonElement>("#chat-button")!;
+  const log = chat.querySelector("[data-log]")!;
+  const input = chat.querySelector("input")!;
+  let opener: HTMLElement = lulu;
+  // Set while lulu's settings load and once they have; a failure clears it, so the next opening or message tries again.
+  let settings: Promise<void> | undefined;
+
+  const show = (view: "greeting" | "broke") => {
+    chat.dataset.view = view;
+    log.replaceChildren(
+      chat
+        .querySelector<HTMLTemplateElement>(`template[data-view=${view}]`)!
+        .content.cloneNode(true),
+    );
+  };
+
+  const question = (text: string) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    item.append(button);
+    return item;
+  };
+
+  const loadSettings = async () => {
+    try {
+      const { fetchSettings } = await import("../lib/lulu");
+      const { questions, maxLength } = await fetchSettings();
+      input.maxLength = maxLength;
+      log
+        .querySelector("[data-questions]")
+        ?.replaceChildren(...questions.map(question));
+    } catch (error) {
+      settings = undefined;
+      console.error("Couldn't load lulu's settings.", error);
+      throw error;
+    }
+  };
+
+  // A panel beside the page on computers; on phones a modal, which fills the screen and holds focus.
+  const present = () => {
+    if (phone.matches) {
+      chat.showModal();
+      // The text box would bring up the keyboard over the questions, and the X would be ringed in blue.
+      chat.focus();
+    } else {
+      chat.show();
+      input.focus();
+    }
+  };
+
+  const open = (from: HTMLElement) => {
+    opener = from;
+    present();
+    lulu.setAttribute("aria-expanded", "true");
+    if (settings) return;
+    show("greeting");
+    settings = loadSettings();
+    // Only the questions are missing, so the greeting stays; a message sent now tries again.
+    settings.catch(() => {});
+  };
+
+  chat.querySelector("form")!.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    try {
+      await (settings ??= loadSettings());
+    } catch {
+      show("broke");
+    }
+  });
+
+  lulu.addEventListener("click", () => (chat.open ? chat.close() : open(lulu)));
+  chat
+    .querySelector("[data-closes]")!
+    .addEventListener("click", () => chat.close());
+
+  // A modal closes on Escape by itself; the panel doesn't. Escape first closes a dialog opened over it, such as Contact.
+  document.addEventListener("keydown", ({ key }) => {
+    if (key === "Escape" && chat.open && !document.querySelector(":modal"))
+      chat.close();
+  });
+
+  // Runs after any way of closing. When only switching between panel and modal, it is open again by now.
+  chat.addEventListener("close", () => {
+    if (chat.open) return;
+    lulu.setAttribute("aria-expanded", "false");
+    opener.focus();
+  });
+
+  phone.addEventListener("change", () => {
+    if (!chat.open) return;
+    chat.close();
+    present();
+  });
+
+  lulu.hidden = false;
+</script>

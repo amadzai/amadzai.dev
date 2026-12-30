@@ -10,6 +10,8 @@ export default defineConfig({
   webServer: {
     command: "pnpm build && pnpm astro preview --port 4322 --ignore-lock",
     url: baseURL,
+    // The tests fake lulu at its live address, whatever the shell points local work at.
+    env: { LULU_URL: "https://lulu.amadzai.dev" },
     // The build type-checks and fetches from GitHub first; a cold CI runner can take longer than the 60s default.
     timeout: 180_000,
   },
