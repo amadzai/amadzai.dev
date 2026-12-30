@@ -1,10 +1,21 @@
 [
   {
+    "id": "sunway-group",
+    "company": "Sunway Group",
+    "role": "AI/ML Engineer",
+    "summary": "Building AI agents, MCP servers and the infrastructure behind them.",
+    "start": "2027-01",
+    "url": "https://www.sunway.com.my/",
+    "brand": "#ed1d24",
+    "logo": "../assets/logos/sunway-group.svg"
+  },
+  {
     "id": "sunway-property",
     "company": "Sunway Property",
     "role": "Software Engineer",
     "summary": "Drove AI and full stack development, from agents to payments and cloud infra.",
     "start": "2026-06",
+    "end": "2026-12",
     "url": "https://sunwayproperty.com/",
     "brand": "#b8151b",
     "logo": "../assets/logos/sunway-property.png"
