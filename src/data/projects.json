@@ -10,14 +10,14 @@
     "cover": "../assets/covers/think-fast-jev.jpg"
   },
   {
-    "id": "life-here",
+    "id": "lulu",
     "order": 2,
-    "name": "life, here",
-    "description": "Backend and AWS infrastructure for Sunway Property's Life, Here campaign site.",
-    "stack": ["Python", "Django"],
-    "site": "https://lifehere.sunwayproperty.com/",
-    "corner": "ink",
-    "cover": "../assets/covers/life-here.jpg"
+    "name": "lulu",
+    "description": "A personal chatbot that switches from stuffing to RAG.",
+    "stack": ["Python", "FastAPI", "LangGraph"],
+    "source": "https://github.com/amadzai/lulu",
+    "corner": "blue",
+    "cover": "../assets/covers/lulu.jpg"
   },
   {
     "id": "foresight",
@@ -30,8 +30,18 @@
     "cover": "../assets/covers/foresight.jpg"
   },
   {
-    "id": "gambit",
+    "id": "life-here",
     "order": 4,
+    "name": "life, here",
+    "description": "Backend and AWS infrastructure for Sunway Property's Life, Here campaign site.",
+    "stack": ["Python", "Django"],
+    "site": "https://lifehere.sunwayproperty.com/",
+    "corner": "ink",
+    "cover": "../assets/covers/life-here.jpg"
+  },
+  {
+    "id": "gambit",
+    "order": 5,
     "name": "gambit",
     "description": "AI launchpad that tokenizes chess agents, making market cap their ELO.",
     "stack": ["TypeScript", "NestJS", "Next.js", "Solidity"],
@@ -41,7 +51,7 @@
   },
   {
     "id": "bytesize",
-    "order": 5,
+    "order": 6,
     "name": "bytesize",
     "description": "A self-hosted URL shortener with fast redirects and visit analytics by location.",
     "stack": ["Ruby", "Rails", "TypeScript", "React"],
@@ -52,7 +62,7 @@
   },
   {
     "id": "swap-price-resolver",
-    "order": 6,
+    "order": 7,
     "name": "swap price resolver",
     "description": "A Rails API that finds a DEX swap's price from its transaction hash, using GeckoTerminal trades.",
     "stack": ["Ruby", "Rails"],
@@ -62,7 +72,7 @@
   },
   {
     "id": "amadzai.dev",
-    "order": 7,
+    "order": 8,
     "name": "amadzai.dev",
     "description": "The portfolio you're on, built with Astro.",
     "stack": ["TypeScript", "Astro"],
