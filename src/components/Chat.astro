@@ -252,7 +252,7 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   /* The greeting already shows her, larger. A phone held sideways has no room for that: there only the header does. */
   @media (min-height: 501px) {
-    dialog:not([data-talking]) .face {
+    dialog:not([data-talking], [data-keyboard]) .face {
       display: none;
     }
   }
@@ -533,6 +533,19 @@ import cat from "../assets/lulu/wait-cat.webp";
       right: 22px;
     }
   }
+
+  /* A phone's keyboard lies over the page, so the panel moves into what is left above it (see the script). */
+  dialog[data-keyboard] {
+    --edge: max(8px, env(safe-area-inset-top));
+    --height: min(500px, var(--view-height) - var(--edge) - 12px);
+    top: calc(var(--view-top) + var(--edge));
+    bottom: auto;
+  }
+
+  dialog[data-keyboard]::after,
+  dialog[data-keyboard]:not([data-talking]) .log :global(img) {
+    display: none;
+  }
 </style>
 
 <script>
@@ -584,6 +597,30 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   // On phones the text box would bring up the keyboard, over the questions, so it waits for a tap.
   const focusChat = () => (phone.matches ? chat : input).focus();
+
+  const view = window.visualViewport;
+  // More than a browser's own bars, which also come and go.
+  const KEYBOARD_MIN_PX = 120;
+
+  // Keeps the panel above the keyboard. Browsers shrink only the visual viewport for it, which CSS can't see.
+  const fitAboveKeyboard = () => {
+    if (!view) return;
+    const covered = document.documentElement.clientHeight - view.height;
+    const isTyping = document.activeElement === input;
+    const isZoomed = view.scale > 1.05;
+    follow(() => {
+      chat.toggleAttribute(
+        "data-keyboard",
+        isTyping && !isZoomed && covered > KEYBOARD_MIN_PX,
+      );
+      chat.style.setProperty("--view-top", `${view.offsetTop}px`);
+      chat.style.setProperty("--view-height", `${view.height}px`);
+    });
+  };
+  view?.addEventListener("resize", fitAboveKeyboard);
+  view?.addEventListener("scroll", fitAboveKeyboard);
+  input.addEventListener("focus", fitAboveKeyboard);
+  input.addEventListener("blur", fitAboveKeyboard);
 
   const question = (text: string) => {
     const item = document.createElement("li");
@@ -810,6 +847,8 @@ import cat from "../assets/lulu/wait-cat.webp";
     const text = input.value.trim();
     if (!text || isAnswering) return;
     input.value = "";
+    // Puts a phone's keyboard away, so the answer has the room.
+    focusChat();
     send(text);
   });
 
@@ -829,6 +868,7 @@ import cat from "../assets/lulu/wait-cat.webp";
     if (chat.open) return;
     // The visitor may have scrolled on from the card since.
     opener.focus({ preventScroll: true });
+    fitAboveKeyboard();
   });
 
   lulu.hidden = false;
