@@ -133,7 +133,9 @@ function install(behaviour: string, origin: string) {
           // Cloudflare's own sizes.
           const isCompact = (options as { size?: unknown }).size === "compact";
           frame.width = isCompact ? "150" : "300";
-          frame.height = isCompact ? "140" : "65";
+          // It says it asks before it has grown to its height.
+          frame.height = "0";
+          setTimeout(() => (frame.height = isCompact ? "140" : "65"), 100);
           frame.src = `${origin}/check`;
           container.append(frame);
           window.addEventListener("message", pass, { once: true });

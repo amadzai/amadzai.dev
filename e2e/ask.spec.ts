@@ -309,6 +309,7 @@ test.describe("with a bot check", () => {
     await ask(page, "First?");
     await expect.poll(() => asked).toHaveLength(1);
     await expect(chat(page).locator("iframe")).toHaveCount(0);
+    await expect(log(page).getByText("Are you a human?")).toBeHidden();
     release();
     await expect(log(page).getByText("One.")).toBeVisible();
   });
@@ -321,7 +322,18 @@ test.describe("with a bot check", () => {
     await fakeReplies(page, { body: reply("One.") });
     await open(page);
     await ask(page, "First?");
-    await expect(chat(page).locator("iframe")).toBeInViewport({ ratio: 0.9 });
+    // Lulu says what it is for, and it wears the Chat's frame.
+    await expect(
+      log(page).getByText("I'm a cat. Are you a human?"),
+    ).toBeVisible();
+    await expect(chat(page).locator("iframe")).toHaveCSS(
+      "border-top-width",
+      "3px",
+    );
+    await expect(chat(page).locator("iframe")).toHaveAttribute("height", "140");
+    await expect(chat(page).locator("iframe")).toBeInViewport({ ratio: 1 });
+    // With what they asked still in view.
+    await expect(log(page).getByText("First?")).toBeInViewport({ ratio: 1 });
     await expect(announced(page)).not.toBeEmpty();
   });
 

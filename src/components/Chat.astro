@@ -108,10 +108,11 @@ import cat from "../assets/lulu/wait-cat.webp";
   {/* The bot check shows under her, when Cloudflare needs the visitor. */}
   <template data-view="waiting">
     <div data-waiting>
-      <div class="relative mx-auto w-47.5">
+      <div class="pose relative mx-auto w-47.5">
         <Image src={cat} alt="" loading="eager" class="rock w-full" />
         <Image src={ball} alt="" loading="eager" class="ball" />
       </div>
+      <p class="why said">I'm a cat. Are you a human?</p>
       <div data-check class="check"></div>
     </div>
   </template>
@@ -396,6 +397,22 @@ import cat from "../assets/lulu/wait-cat.webp";
     margin-top: 10px;
   }
 
+  .why {
+    display: none;
+    margin-top: 12px;
+  }
+
+  [data-asks] .why {
+    display: block;
+  }
+
+  /* The inside of the check is Cloudflare's own, so only a frame can make it part of the Chat. */
+  [data-asks] .check > :global(*) {
+    border: 3px solid var(--color-ink);
+    box-shadow: -5px 5px 0 var(--color-shadow);
+    line-height: 0;
+  }
+
   .questions :global(button) {
     width: 100%;
     padding: 8px 2px;
@@ -531,6 +548,11 @@ import cat from "../assets/lulu/wait-cat.webp";
 
     dialog::after {
       right: 22px;
+    }
+
+    /* Room for the check, with the question still in view. */
+    [data-asks] .pose {
+      width: 84px;
     }
   }
 
@@ -764,7 +786,7 @@ import cat from "../assets/lulu/wait-cat.webp";
   // Throws when anything on the way fails.
   const answer = async (
     turns: Turn[],
-    check: HTMLElement,
+    waiting: HTMLElement,
     onText: (written: string) => void,
   ): Promise<Reply> => {
     const { siteKey } = await (settings ??= loadSettings());
@@ -772,10 +794,15 @@ import cat from "../assets/lulu/wait-cat.webp";
     let token: string | undefined;
     if (siteKey) {
       const { getToken } = await import("../lib/turnstile");
+      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
+      // Cloudflare says it asks before its check has grown to full height.
+      const growth = new ResizeObserver(scrollToEnd);
       token = await getToken(siteKey, check, () => {
+        waiting.dataset.asks = "";
         status.textContent = "Please complete the bot check.";
-        scrollToEnd();
+        growth.observe(check);
       });
+      growth.disconnect();
     }
     let written = "";
     const ending = await ask(turns, token, (piece) => {
@@ -805,7 +832,8 @@ import cat from "../assets/lulu/wait-cat.webp";
     if (!("talking" in chat.dataset)) log.replaceChildren();
     chat.dataset.talking = "";
     showQuestion(text);
-    const waiting = copy("waiting").querySelector("[data-waiting]")!;
+    const waiting =
+      copy("waiting").querySelector<HTMLElement>("[data-waiting]")!;
     log.append(waiting);
     scrollToEnd();
 
@@ -820,9 +848,8 @@ import cat from "../assets/lulu/wait-cat.webp";
     keepUnfinished("");
     try {
       const { render } = await import("../lib/markdown");
-      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
       keep(
-        await answer(turnsFor(earlier, text), check, (written) => {
+        await answer(turnsFor(earlier, text), waiting, (written) => {
           keepUnfinished(written);
           follow(() => {
             if (waiting.isConnected) waiting.replaceWith(bubble);

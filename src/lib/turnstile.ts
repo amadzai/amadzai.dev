@@ -7,8 +7,8 @@ const SCRIPT =
 // How long Cloudflare may take while the visitor has nothing to do.
 const CHECK_TIMEOUT_MS = 30_000;
 
-// Narrower than this, only the compact check fits.
-const FLEXIBLE_MIN_WIDTH = 300;
+// The normal check is 300px wide, and the Chat frames it. With less room, only the compact one fits.
+const NORMAL_MIN_WIDTH = 306;
 
 interface Turnstile {
   render(container: HTMLElement, options: object): string;
@@ -61,8 +61,7 @@ export async function getToken(
         widget = loaded.render(container, {
           sitekey: siteKey,
           appearance: "interaction-only",
-          size:
-            container.clientWidth < FLEXIBLE_MIN_WIDTH ? "compact" : "flexible",
+          size: container.clientWidth < NORMAL_MIN_WIDTH ? "compact" : "normal",
           theme:
             document.documentElement.dataset.theme === "dark"
               ? "dark"
