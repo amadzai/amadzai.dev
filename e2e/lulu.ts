@@ -130,8 +130,10 @@ function install(behaviour: string, origin: string) {
         if (behaviour === "asks") {
           const frame = document.createElement("iframe");
           frame.title = "Bot check";
-          frame.width = "300";
-          frame.height = "65";
+          // Cloudflare's own sizes.
+          const isCompact = (options as { size?: unknown }).size === "compact";
+          frame.width = isCompact ? "150" : "300";
+          frame.height = isCompact ? "140" : "65";
           frame.src = `${origin}/check`;
           container.append(frame);
           window.addEventListener("message", pass, { once: true });

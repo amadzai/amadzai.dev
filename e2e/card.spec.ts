@@ -60,11 +60,15 @@ test("works by keyboard, right after the card's GitHub link", async ({
   await expect(message(page)).toBeFocused();
 });
 
-test("works on a phone, where the Chat fills the screen", async ({ page }) => {
+test("works on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
   await control(page).click();
-  await expect(page.locator("#chat:modal")).toBeVisible();
+  await expect(chat(page)).toBeVisible();
+  // Tapped again, she answers without bringing up the keyboard.
+  await control(page).evaluate((el: HTMLElement) => el.click());
+  await expect(meow(page)).toBeInViewport({ ratio: 1 });
+  await expect(message(page)).not.toBeFocused();
   await chat(page).getByRole("button", { name: "Close" }).click();
   await expect(control(page)).toBeFocused();
 });

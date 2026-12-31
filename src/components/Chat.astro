@@ -28,7 +28,7 @@ import cat from "../assets/lulu/wait-cat.webp";
   />
 </button>
 
-{/* tabindex -1: on phones the panel itself takes focus on open (see the script), not the X. */}
+{/* tabindex -1: on phones the panel itself takes focus on open (see the script), not the text box. */}
 <dialog id="chat" aria-label="Chat with Lulu" tabindex="-1">
   <div class="top">
     {/* The button's own picture, so it costs no extra request. */}
@@ -76,7 +76,7 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   {/* Pictures inside a template aren't fetched until the script copies them into the log. */}
   <template data-view="greeting">
-    <Image src={icon} alt="" loading="eager" class="mx-auto w-40" />
+    <Image src={icon} alt="" loading="eager" class="mx-auto w-40 phone:w-24" />
     <p class="said">
       Hi, I'm Lulu.
       <br />
@@ -122,11 +122,12 @@ import cat from "../assets/lulu/wait-cat.webp";
   dialog {
     /* Room for the tail, which ends where Lulu's button was. */
     --below: 58px;
+    --height: min(590px, 100dvh - var(--below) - 16px);
     position: fixed;
     inset: auto max(22px, env(safe-area-inset-right)) var(--below) auto;
     z-index: 20;
     width: 372px;
-    height: min(590px, calc(100dvh - var(--below) - 16px));
+    height: calc(var(--height));
     max-width: none;
     max-height: none;
     margin: 0;
@@ -183,7 +184,7 @@ import cat from "../assets/lulu/wait-cat.webp";
   .meow {
     display: none;
     position: absolute;
-    top: max(-56px, min(656px - 100dvh, -8px));
+    top: max(-56px, min(var(--below) + var(--height) + 8px - 100dvh, -8px));
     right: 90px;
     padding: 7px 14px;
     border: 3px solid var(--color-ink);
@@ -248,6 +249,50 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   .log > :global(*) {
     flex: none;
+  }
+
+  /* The scrollbar is a skein of her red yarn, wound with cream like the ball she juggles, on a loose thread.
+     iPhones and iPads always draw their own. */
+  .log::-webkit-scrollbar {
+    width: 20px;
+  }
+
+  /* Half circles that switch sides, so the thread waves. */
+  .log::-webkit-scrollbar-track {
+    --thread: #0000 5px, var(--color-red-fill) 5.5px 7px, #0000 7.5px;
+    background:
+      radial-gradient(circle at 0 50%, var(--thread)) 10px 0 / 10px 24px
+        repeat-y,
+      radial-gradient(circle at 100% 50%, var(--thread)) 0 12px / 10px 24px
+        repeat-y;
+  }
+
+  .log::-webkit-scrollbar-thumb {
+    min-height: 44px;
+    border: 3px solid var(--color-paper);
+    border-radius: 10px;
+    background: repeating-linear-gradient(
+        -35deg,
+        var(--color-red-fill) 0 6px,
+        #f3e3c6 6px 8px
+      )
+      padding-box;
+  }
+
+  .log::-webkit-scrollbar-thumb:hover {
+    background: repeating-linear-gradient(
+        35deg,
+        var(--color-red-fill) 0 6px,
+        #f3e3c6 6px 8px
+      )
+      padding-box;
+  }
+
+  /* Firefox only takes colours. Chrome would drop the yarn if it saw this. */
+  @supports not selector(::-webkit-scrollbar) {
+    .log {
+      scrollbar-color: var(--color-red-fill) transparent;
+    }
   }
 
   .said {
@@ -315,6 +360,11 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   .rich :global(a:is(:hover, :focus-visible)) {
     color: var(--color-blue);
+  }
+
+  /* Room for the ball to bounce without reaching the message above. */
+  [data-waiting] {
+    margin-top: 26px;
   }
 
   .check {
@@ -447,27 +497,18 @@ import cat from "../assets/lulu/wait-cat.webp";
     }
   }
 
-  /* Phones: the script opens it as a modal, which fills the screen. */
+  /* Phones: a smaller bubble, so the page stays in view above it. */
   @media (max-width: 720px) {
     dialog {
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right)
-        env(safe-area-inset-bottom) env(safe-area-inset-left);
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      overscroll-behavior: contain;
+      --below: calc(max(1rem, env(safe-area-inset-bottom)) + 34px);
+      --height: min(500px, 100dvh - var(--below) - 16px);
+      right: max(1rem, env(safe-area-inset-right));
+      width: min(340px, 100% - 32px);
+      box-shadow: -6px 6px 0 var(--color-shadow);
     }
 
     dialog::after {
-      content: none;
-    }
-
-    .top {
-      padding-left: 16px;
-      border-radius: 0;
+      right: 22px;
     }
   }
 </style>
@@ -519,6 +560,9 @@ import cat from "../assets/lulu/wait-cat.webp";
     if (isAtEnd) scrollToEnd();
   };
 
+  // On phones the text box would bring up the keyboard, over the questions, so it waits for a tap.
+  const focusChat = () => (phone.matches ? chat : input).focus();
+
   const question = (text: string) => {
     const item = document.createElement("li");
     const button = document.createElement("button");
@@ -527,8 +571,8 @@ import cat from "../assets/lulu/wait-cat.webp";
     button.addEventListener("click", () => {
       if (isAnswering) return;
       send(text);
-      // The greeting's questions are gone now, and focus with them. On phones the text box would bring up the keyboard.
-      (phone.matches ? chat : input).focus();
+      // The greeting's questions are gone now, and focus with them.
+      focusChat();
     });
     item.append(button);
     return item;
@@ -553,18 +597,6 @@ import cat from "../assets/lulu/wait-cat.webp";
       settings = undefined;
       console.error("Couldn't load lulu's settings.", error);
       throw error;
-    }
-  };
-
-  // A panel beside the page on computers; on phones a modal, which fills the screen and holds focus.
-  const present = () => {
-    if (phone.matches) {
-      chat.showModal();
-      // The text box would bring up the keyboard over the questions, and the X would be ringed in blue.
-      chat.focus();
-    } else {
-      chat.show();
-      input.focus();
     }
   };
 
@@ -656,7 +688,7 @@ import cat from "../assets/lulu/wait-cat.webp";
     void chat.offsetWidth;
     chat.dataset.meows = "";
     meowing = setTimeout(stopMeow, MEOW_MS);
-    input.focus();
+    focusChat();
   };
 
   // Closing it later returns focus to `from`.
@@ -664,7 +696,8 @@ import cat from "../assets/lulu/wait-cat.webp";
     opener = from;
     if (chat.open) return meow();
     stopMeow();
-    present();
+    chat.show();
+    focusChat();
     fill();
   };
 
@@ -763,23 +796,17 @@ import cat from "../assets/lulu/wait-cat.webp";
     .querySelector("[data-closes]")!
     .addEventListener("click", () => chat.close());
 
-  // A modal closes on Escape by itself; the panel doesn't. Escape first closes a dialog opened over it, such as Contact.
+  // Escape first closes a dialog opened over it, such as Contact.
   document.addEventListener("keydown", ({ key }) => {
     if (key === "Escape" && chat.open && !document.querySelector(":modal"))
       chat.close();
   });
 
-  // Runs after any way of closing. When only switching between panel and modal, it is open again by now.
+  // Comes a little after closing, so it may be open again by now.
   chat.addEventListener("close", () => {
     if (chat.open) return;
     // The visitor may have scrolled on from the card since.
     opener.focus({ preventScroll: true });
-  });
-
-  phone.addEventListener("change", () => {
-    if (!chat.open) return;
-    chat.close();
-    present();
   });
 
   lulu.hidden = false;

@@ -18,15 +18,6 @@ const failure = (page: Page) =>
 const box = async (locator: ReturnType<typeof chat>) =>
   (await locator.boundingBox())!;
 
-// The page's own width: a desktop browser keeps a strip for its scrollbar, even at a phone's size.
-const screen = (page: Page) =>
-  page.evaluate(() => ({
-    x: 0,
-    y: 0,
-    width: document.body.getBoundingClientRect().width,
-    height: window.innerHeight,
-  }));
-
 test.beforeEach(({ page }) => fakeSettings(page));
 
 for (const path of ["/", "/projects"]) {
@@ -191,44 +182,38 @@ test("on a computer too short for the whole panel, keeps its X on screen", async
   expect((await box(chat(page))).y).toBeGreaterThanOrEqual(0);
 });
 
-test("on a phone, fills the screen, hides Lulu's button and holds focus", async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONE);
-  await page.goto("/");
-  await lulu(page).click();
-  await expect(chat(page).getByRole("listitem")).toHaveCount(2);
+for (const width of [320, 375, 430])
+  test(`on a phone ${width}px wide, is a smaller bubble over a page that still scrolls`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: PHONE.height });
+    await page.goto("/");
+    await lulu(page).click();
+    await expect(chat(page).getByRole("listitem")).toHaveCount(2);
+    await expect(lulu(page)).toBeHidden();
 
-  expect(await box(chat(page))).toEqual(await screen(page));
-  await expect(page.locator("#chat-button")).toBeHidden();
-  // A phone's keyboard would cover the questions, so the text box waits for a tap.
-  await expect(message(page)).not.toBeFocused();
-  for (let i = 0; i < 8; i++) {
-    await page.keyboard.press("Tab");
-    expect(
-      await page.evaluate(
-        () =>
-          document.activeElement === document.body ||
-          !!document.activeElement?.closest("dialog"),
-      ),
-    ).toBe(true);
-  }
-});
+    const panel = await box(chat(page));
+    expect(panel.x).toBeGreaterThanOrEqual(16);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(width - 16);
+    // The top of the page stays in view.
+    expect(panel.y).toBeGreaterThan(100);
+    // A phone's keyboard would cover the questions, so the text box waits for a tap.
+    await expect(message(page)).not.toBeFocused();
 
-test("switches between the panel and the full screen when the window crosses the phone width", async ({
+    await page.mouse.move(width / 2, 50);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+    expect(await box(chat(page))).toEqual(panel);
+  });
+
+test("keeps what is typed when the window crosses the phone width", async ({
   page,
 }) => {
   await page.goto("/");
   await lulu(page).click();
   await message(page).fill("half a question");
-
   await page.setViewportSize(PHONE);
-  await expect(page.locator("#chat:modal")).toBeVisible();
-  expect(await box(chat(page))).toEqual(await screen(page));
-  await expect(page.locator("#chat-button")).toBeHidden();
-
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(page.locator("#chat:not(:modal)")).toBeVisible();
+  await expect(chat(page)).toBeInViewport({ ratio: 1 });
   await expect(message(page)).toHaveValue("half a question");
 });
 

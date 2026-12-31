@@ -217,6 +217,30 @@ test("keeps the conversation when it is closed and opened again", async ({
   await expect(log(page).getByText("On MCPs.")).toBeVisible();
 });
 
+test("the yarn ball stays well below the message as it bounces", async ({
+  page,
+}) => {
+  await fakeReplies(page, { until: new Promise(() => {}) });
+  await open(page);
+  await ask(page, "Hello?");
+  const gap = () =>
+    log(page).evaluate((el) => {
+      const ball = el.querySelector("[data-waiting] .ball")!;
+      const { top, height } = ball.getBoundingClientRect();
+      // The ball starts 2.5% down its picture.
+      return (
+        top +
+        height * 0.025 -
+        el.querySelector(".visitor")!.getBoundingClientRect().bottom
+      );
+    });
+  // More than one full bounce.
+  for (let i = 0; i < 24; i++) {
+    expect(await gap()).toBeGreaterThan(20);
+    await page.waitForTimeout(100);
+  }
+});
+
 test("the yarn ball bounces apart from Lulu, and both stop with reduced motion", async ({
   page,
 }) => {
