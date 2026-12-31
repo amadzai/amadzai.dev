@@ -218,6 +218,24 @@ for (const width of [320, 375, 430])
     expect(await box(chat(page))).toEqual(panel);
   });
 
+for (const height of [390, 330])
+  test(`on a phone held sideways, ${height}px high, shows Lulu and a question without scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height });
+    await page.goto("/");
+    await lulu(page).click();
+    await expect(greeting(page)).toBeInViewport({ ratio: 1 });
+    await expect(chat(page).getByRole("listitem").first()).toBeInViewport({
+      ratio: 1,
+    });
+    // One Lulu, not two.
+    await expect(chat(page).locator("img:visible")).toHaveCount(1);
+    await expect(chat(page).locator("img:visible")).toBeInViewport({
+      ratio: 1,
+    });
+  });
+
 test("keeps what is typed when the window crosses the phone width", async ({
   page,
 }) => {

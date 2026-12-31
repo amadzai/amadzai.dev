@@ -79,7 +79,12 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   {/* Pictures inside a template aren't fetched until the script copies them into the log. */}
   <template data-view="greeting">
-    <Image src={icon} alt="" loading="eager" class="mx-auto w-40 phone:w-24" />
+    <Image
+      src={icon}
+      alt=""
+      loading="eager"
+      class="mx-auto w-40 phone:w-24 [@media(max-height:500px)]:hidden"
+    />
     <p class="said">
       Hi, I'm Lulu.
       <br />
@@ -245,9 +250,11 @@ import cat from "../assets/lulu/wait-cat.webp";
     color: #1b1916;
   }
 
-  /* The greeting already shows her, larger. */
-  dialog:not([data-talking]) .face {
-    display: none;
+  /* The greeting already shows her, larger. A phone held sideways has no room for that: there only the header does. */
+  @media (min-height: 501px) {
+    dialog:not([data-talking]) .face {
+      display: none;
+    }
   }
 
   .log {
