@@ -145,6 +145,18 @@ test("opens without breaking the page's security policy", async ({ page }) => {
   ).toEqual([]);
 });
 
+test("opens when the mouse is still moving as it clicks, instead of dragging Lulu's picture", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const { x, y } = await box(lulu(page));
+  await page.mouse.move(x + 30, y + 40);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 55, { steps: 5 });
+  await page.mouse.up();
+  await expect(chat(page)).toBeVisible();
+});
+
 test("on a computer, takes the place of Lulu's button and leaves the page usable", async ({
   page,
 }) => {
