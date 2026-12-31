@@ -1,6 +1,8 @@
 import {
   siAstro,
   siDjango,
+  siFastapi,
+  siLangchain,
   siNestjs,
   siNextdotjs,
   siPython,
@@ -27,6 +29,9 @@ export const stackColours = {
   TypeScript: { ...pill(siTypescript), colour: "var(--color-blue-fill)" },
   NestJS: pill(siNestjs),
   Django: pill(siDjango),
+  // Darker than FastAPI's own green and LangChain's pale blue, so both can take white text (about 5.2:1 and 4.9:1).
+  FastAPI: { ...pill(siFastapi), colour: "#007a6e" },
+  LangChain: { ...pill(siLangchain), colour: "#35779e" },
   "Next.js": pill(siNextdotjs),
   Solidity: pill(siSolidity),
   // The site red, a little redder.

@@ -44,6 +44,8 @@ const projects = defineCollection({
         site: https.optional(),
         // Optional for work whose code is private: such a card links to its site only.
         source: https.optional(),
+        // For lulu itself: its card opens the Chat, and the source only without JavaScript.
+        opensChat: z.literal(true).optional(),
         // Colour of the Cover's corner and the card's link underlines.
         corner: z.enum(["red", "blue", "yellow", "ink"]),
         cover: image(),

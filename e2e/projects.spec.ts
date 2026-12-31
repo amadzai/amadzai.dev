@@ -11,9 +11,9 @@ test("shows each Project card in order with its description and stack", async ({
 
   await expect(cards(page)).toHaveText([
     /think fast jev\s+A benchmark of decision models against LLMs on crypto market questions\.\s+Python/,
-    /life, here\s+Backend and AWS infrastructure for Sunway Property's Life, Here campaign site\.\s+Python\s+Django/,
+    /lulu\s+A personal chatbot that switches from stuffing to RAG\.\s+Python\s+FastAPI\s+LangChain/,
     /foresight\s+Full-stack work on Foresight, a social-first on-chain prediction market\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
-    /gambit\s+AI launchpad that tokenizes chess agents, making market cap their ELO\.\s+TypeScript\s+NestJS\s+Next\.js\s+Solidity/,
+    /life, here\s+Backend and AWS infrastructure for Sunway Property's Life, Here campaign site\.\s+Python\s+Django/,
   ]);
 });
 
@@ -36,8 +36,10 @@ for (const theme of ["light", "dark"]) {
     page,
   }) => {
     await page.goto("/");
-    if (theme === "dark")
-      await page.getByRole("button", { name: "Dark mode" }).click();
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      theme,
+    );
     const pills = await cards(page)
       .getByRole("listitem")
       .evaluateAll((all) =>
@@ -46,7 +48,7 @@ for (const theme of ["light", "dark"]) {
           return { name: pill.textContent?.trim(), color, backgroundColor };
         }),
       );
-    expect(pills).toHaveLength(11);
+    expect(pills).toHaveLength(10);
 
     for (const { name, color, backgroundColor } of pills) {
       // A transparent pill would have no brand colour.
@@ -121,8 +123,9 @@ test("opens a Project's source, or its site when the code is private, from a cli
 
   for (const [card, source] of [
     [0, "https://github.com/amadzai/think-fast-jev"],
-    [1, "https://lifehere.sunwayproperty.com/"],
+    [1, "https://github.com/amadzai/lulu"],
     [2, "https://foresight.now/"],
+    [3, "https://lifehere.sunwayproperty.com/"],
   ] as const) {
     await cards(page).nth(card).scrollIntoViewIfNeeded();
     for (const part of ["img", "h3", "p", "ul"]) {
@@ -162,14 +165,26 @@ test("links each Project to its source when public, and to its live site when it
   expect(await links(0)).toEqual([
     ["GitHub", "https://github.com/amadzai/think-fast-jev"],
   ]);
-  // Private code: the card links to its site only.
   expect(await links(1)).toEqual([
-    ["Live site", "https://lifehere.sunwayproperty.com/"],
+    ["GitHub", "https://github.com/amadzai/lulu"],
   ]);
+  // Private code: the card links to its site only.
   expect(await links(2)).toEqual([["Live site", "https://foresight.now/"]]);
   expect(await links(3)).toEqual([
-    ["GitHub", "https://github.com/amadzai/gambit"],
+    ["Live site", "https://lifehere.sunwayproperty.com/"],
   ]);
+});
+
+test("gives each featured Project's Cover a corner of its own colour", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const corners = await cards(page)
+    .locator(".cover")
+    .evaluateAll((all) =>
+      all.map((cover) => getComputedStyle(cover, "::after").backgroundColor),
+    );
+  expect(new Set(corners).size).toBe(4);
 });
 
 test("wakes a card's cover when one of its links has keyboard focus, as on hover", async ({
@@ -210,8 +225,9 @@ test("lists every Project on the Projects page, under the page's own heading", a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("projects");
   await expect(cards(page).getByRole("heading", { level: 2 })).toHaveText([
     "think fast jev",
-    "life, here",
+    "lulu",
     "foresight",
+    "life, here",
     "gambit",
     "bytesize",
     "swap price resolver",

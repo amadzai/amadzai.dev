@@ -1,0 +1,872 @@
+---
+import { Image } from "astro:assets";
+import LuluEyes from "./LuluEyes.astro";
+import broke from "../assets/lulu/broke.webp";
+import icon from "../assets/lulu/icon.webp";
+import nap from "../assets/lulu/nap.webp";
+import ball from "../assets/lulu/wait-ball.webp";
+import cat from "../assets/lulu/wait-cat.webp";
+
+// The Chat with Lulu: her button at the bottom right of every page, and the panel it opens.
+---
+
+{/* Hidden until the script runs: without it the button could do nothing. */}
+<button
+  type="button"
+  id="chat-button"
+  hidden
+  aria-label="Chat with Lulu"
+  aria-haspopup="dialog"
+  class="fixed right-[max(22px,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 size-24 cursor-pointer rounded-full phone:right-[max(1rem,env(safe-area-inset-right))] phone:bottom-[max(1rem,env(safe-area-inset-bottom))] phone:size-18"
+>
+  <Image
+    src={icon}
+    alt=""
+    width={96}
+    densities={[1, 2, 3]}
+    loading="eager"
+    draggable="false"
+    class="size-full"
+  />
+  <LuluEyes />
+</button>
+
+{/* tabindex -1: on phones the panel itself takes focus on open (see the script), not the text box. */}
+<dialog id="chat" aria-label="Chat with Lulu" tabindex="-1">
+  <div class="top">
+    {/* The button's own picture, so it costs no extra request. */}
+    <Image
+      src={icon}
+      alt=""
+      width={96}
+      densities={[1, 2, 3]}
+      loading="eager"
+      class="face size-11.5"
+    />
+    <strong class="text-[26px] leading-none font-extrabold">lulu</strong>
+    <button
+      type="button"
+      data-closes
+      aria-label="Close"
+      class="press ml-auto size-11 flex-none cursor-pointer border-3 border-ink bg-paper text-[22px] font-bold text-ink hover:bg-red-fill hover:text-white"
+    >
+      &times;
+    </button>
+  </div>
+  {/* A log is read out as it changes, which would be every piece of an answer, so the status below speaks instead. */}
+  <div
+    data-log
+    class="log"
+    role="log"
+    aria-live="off"
+    aria-label="Conversation"
+    tabindex="0"
+  ></div>
+  <p data-status role="status" class="sr-only"></p>
+  <span class="meow" aria-hidden="true">
+    meow
+  </span>
+  <form class="ask">
+    <input
+      type="text"
+      aria-label="Message"
+      placeholder="Ask about Amad"
+      autocomplete="off"
+      enterkeyhint="send"
+    />
+    <button aria-disabled="false">Send</button>
+  </form>
+
+  {/* Pictures inside a template aren't fetched until the script copies them into the log. */}
+  <template data-view="greeting">
+    <Image
+      src={icon}
+      alt=""
+      loading="eager"
+      class="mx-auto w-40 phone:w-24 [@media(max-height:500px)]:hidden"
+    />
+    <p class="said">
+      Hi, I'm Lulu.
+      <br />
+      Ask me about Amad.
+    </p>
+    <ul data-questions class="questions"></ul>
+  </template>
+  <template data-view="question">
+    <p class="visitor"></p>
+  </template>
+  <template data-view="answer">
+    <div class="rich answer"></div>
+  </template>
+  <template data-view="questions">
+    <ul class="questions"></ul>
+  </template>
+  <template data-view="nap">
+    <Image src={nap} alt="" loading="eager" class="snooze mx-auto w-47.5" />
+    <div class="rich said"></div>
+  </template>
+  {/* The bot check shows under her, when Cloudflare needs the visitor. */}
+  <template data-view="waiting">
+    <div data-waiting>
+      <div class="relative mx-auto w-47.5">
+        <Image src={cat} alt="" loading="eager" class="rock w-full" />
+        <Image src={ball} alt="" loading="eager" class="ball" />
+      </div>
+      <div data-check class="check"></div>
+    </div>
+  </template>
+  <template data-view="broke">
+    <Image src={broke} alt="" loading="eager" class="wobble mx-auto w-52.5" />
+    <p class="said">Oops, something went wrong. Please try again.</p>
+  </template>
+</dialog>
+
+<style>
+  /* The open Chat takes her place; its X brings her back. */
+  #chat-button:has(+ dialog[open]) {
+    visibility: hidden;
+  }
+
+  /* She straightens her head, as she looks at whoever points at her. */
+  #chat-button {
+    transition: rotate 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    #chat-button:is(:hover, :focus-visible) {
+      rotate: 8deg;
+    }
+  }
+
+  dialog {
+    /* Room for the tail, which ends where Lulu's button was. */
+    --below: 58px;
+    --height: min(590px, 100dvh - var(--below) - 16px);
+    position: fixed;
+    inset: auto max(22px, env(safe-area-inset-right)) var(--below) auto;
+    z-index: 20;
+    width: 372px;
+    height: calc(var(--height));
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 3px solid var(--color-ink);
+    border-radius: 64px 0 0 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: -8px 8px 0 var(--color-shadow);
+    font-size: 17px;
+    line-height: 1.4;
+    outline: none;
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The speech bubble's tail. */
+  dialog::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 34px;
+    width: 44px;
+    height: 34px;
+    background: var(--color-ink);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  /* Her answer to a click on her card while the Chat is open. */
+  dialog[data-meows] {
+    animation: shake 0.5s;
+  }
+
+  @keyframes shake {
+    20% {
+      translate: -8px 0;
+    }
+    40% {
+      translate: 7px 0;
+    }
+    60% {
+      translate: -5px 0;
+    }
+    80% {
+      translate: 3px 0;
+    }
+  }
+
+  /* Above the panel, or over its header when the window has no room there. Either way left of the X. */
+  .meow {
+    display: none;
+    position: absolute;
+    top: max(-56px, min(var(--below) + var(--height) + 8px - 100dvh, -8px));
+    right: 90px;
+    padding: 7px 14px;
+    border: 3px solid var(--color-ink);
+    background: var(--color-paper);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    transform-origin: 50% 100%;
+    animation: pop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .meow::after {
+    content: "";
+    position: absolute;
+    right: 30px;
+    bottom: -9px;
+    width: 12px;
+    height: 12px;
+    border: solid var(--color-ink);
+    border-width: 0 3px 3px 0;
+    background: var(--color-paper);
+    rotate: 45deg;
+  }
+
+  dialog[data-meows] .meow {
+    display: block;
+  }
+
+  @keyframes pop {
+    from {
+      scale: 0;
+    }
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px 26px;
+    border-bottom: 3px solid var(--color-ink);
+    border-radius: 61px 0 0 0;
+    background: var(--color-yellow-fill);
+    /* The yellow is the same day and night, so the name on it stays dark. */
+    color: #1b1916;
+  }
+
+  /* The greeting already shows her, larger. A phone held sideways has no room for that: there only the header does. */
+  @media (min-height: 501px) {
+    dialog:not([data-talking]) .face {
+      display: none;
+    }
+  }
+
+  .log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+    padding: 20px 14px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .log > :global(*) {
+    flex: none;
+  }
+
+  /* The scrollbar is Lulu, stretched as long as it needs to be, on a dotted line. She smiles when pointed at.
+     iPhones and iPads always draw their own. ?no-inline: the security policy blocks pictures inside the CSS. */
+  .log::-webkit-scrollbar {
+    width: 28px;
+  }
+
+  .log::-webkit-scrollbar-track {
+    background: radial-gradient(circle, var(--color-ink) 2px, #0000 2.6px) 50%
+      0 / 28px 14px repeat-y;
+  }
+
+  /* Head and feet sit in the borders, her body between them. The smile waits under her face, already loaded. */
+  .log::-webkit-scrollbar-thumb {
+    --head: 50% 0 / 26px 42px no-repeat border-box;
+    --face: url("../assets/lulu/scroll-head.svg?no-inline");
+    min-height: 80px;
+    border: solid #0000;
+    border-width: 27px 1px 25px;
+    background:
+      var(--face) var(--head),
+      url("../assets/lulu/scroll-head-smile.svg?no-inline") var(--head),
+      url("../assets/lulu/scroll-feet.svg?no-inline") 50% 100% / 26px 26px
+        no-repeat border-box,
+      linear-gradient(
+          90deg,
+          #0000 1px,
+          #f6e7cb 1px 3px,
+          #626e7e 3px 23px,
+          #f6e7cb 23px 25px,
+          #0000 25px
+        )
+        50% 0 / 26px 100% no-repeat padding-box;
+  }
+
+  .log::-webkit-scrollbar-thumb:hover {
+    --face: url("../assets/lulu/scroll-head-smile.svg?no-inline");
+  }
+
+  /* Firefox only takes colours. Chrome would drop Lulu if it saw this. */
+  @supports not selector(::-webkit-scrollbar) {
+    .log {
+      scrollbar-color: #626e7e transparent;
+    }
+  }
+
+  .said {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .visitor,
+  .rich {
+    /* Line breaks stay, and a long word wraps. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .visitor {
+    align-self: flex-end;
+    max-width: 84%;
+    padding: 7px 12px 7px 16px;
+    border-radius: 20px 0 0 0;
+    background: var(--color-blue-fill);
+    color: white;
+  }
+
+  .answer {
+    align-self: flex-start;
+    max-width: 90%;
+    padding: 7px 16px 7px 12px;
+    border: 3px solid var(--color-ink);
+    border-radius: 0 20px 0 0;
+  }
+
+  /* The parts of lulu's text, made in lib/markdown. */
+  .rich > :global(* + *) {
+    margin-top: 9px;
+  }
+
+  .rich :global(strong) {
+    font-weight: 800;
+  }
+
+  .rich :global(code) {
+    padding: 0 4px;
+    background: var(--color-mute);
+    font-family: ui-monospace, monospace;
+    font-size: 0.86em;
+  }
+
+  .rich :global(:is(ul, ol)) {
+    padding-left: 1.3em;
+  }
+
+  .rich :global(ul) {
+    list-style: square;
+  }
+
+  .rich :global(ol) {
+    list-style: decimal;
+  }
+
+  .rich :global(a) {
+    text-decoration: underline 2px var(--color-blue);
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+
+  .rich :global(a:is(:hover, :focus-visible)) {
+    color: var(--color-blue);
+  }
+
+  /* Room for the ball to bounce without reaching the message above. */
+  [data-waiting] {
+    margin-top: 26px;
+  }
+
+  .check {
+    display: grid;
+    justify-items: center;
+    /* Clear of her tail as she rocks. */
+    margin-top: 10px;
+  }
+
+  .questions :global(button) {
+    width: 100%;
+    padding: 8px 2px;
+    border-top: 3px solid var(--color-ink);
+    text-align: left;
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      padding 0.2s,
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .questions :global(li:last-child button) {
+    border-bottom: 3px solid var(--color-ink);
+  }
+
+  .questions :global(button:hover) {
+    padding-left: 10px;
+    background: var(--color-blue-fill);
+    color: white;
+  }
+
+  /* The log scrolls, so a ring outside a question would be cut off at its sides. */
+  .log:focus-visible,
+  .questions :global(button:focus-visible),
+  .ask button:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .ask {
+    display: flex;
+    border-top: 3px solid var(--color-ink);
+  }
+
+  .ask input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 12px;
+    outline: none;
+  }
+
+  .ask input::placeholder {
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  .ask button {
+    padding: 0 17px;
+    border-left: 3px solid var(--color-ink);
+    background: var(--color-red-fill);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .ask button:focus-visible {
+    outline-color: white;
+  }
+
+  .ask button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .rock {
+    transform-origin: 50% 95%;
+    animation: rock 1.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes rock {
+    from {
+      rotate: -4deg;
+    }
+    to {
+      rotate: 4deg;
+    }
+  }
+
+  /* Drawn on a canvas the size of hers, so it sits right above her paws. */
+  .ball {
+    position: absolute;
+    inset: 0;
+    animation: bounce 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite alternate;
+  }
+
+  @keyframes bounce {
+    from {
+      translate: 0 5%;
+    }
+    to {
+      translate: 0 -5%;
+    }
+  }
+
+  .snooze {
+    transform-origin: 50% 100%;
+    animation: snooze 3.4s ease-in-out infinite;
+  }
+
+  @keyframes snooze {
+    50% {
+      scale: 1.02 1.045;
+    }
+  }
+
+  .wobble {
+    transform-origin: 50% 100%;
+    animation: wobble 0.7s ease-out;
+  }
+
+  @keyframes wobble {
+    20% {
+      rotate: -6deg;
+    }
+    45% {
+      rotate: 5deg;
+    }
+    70% {
+      rotate: -3deg;
+    }
+  }
+
+  /* Phones: a smaller bubble, so the page stays in view above it. */
+  @media (max-width: 720px) {
+    dialog {
+      --below: calc(max(1rem, env(safe-area-inset-bottom)) + 34px);
+      --height: min(500px, 100dvh - var(--below) - 16px);
+      right: max(1rem, env(safe-area-inset-right));
+      width: min(340px, 100% - 32px);
+      box-shadow: -6px 6px 0 var(--color-shadow);
+    }
+
+    dialog::after {
+      right: 22px;
+    }
+  }
+</style>
+
+<script>
+  import {
+    recall,
+    remember,
+    turnsFor,
+    type Exchange,
+    type Reply,
+    type Turn,
+  } from "../lib/conversation";
+  import type { Settings } from "../lib/lulu";
+
+  // The site's phone breakpoint, as in global.css.
+  const phone = matchMedia("(max-width: 720px)");
+  const chat = document.querySelector<HTMLDialogElement>("#chat")!;
+  const lulu = document.querySelector<HTMLButtonElement>("#chat-button")!;
+  const log = chat.querySelector("[data-log]")!;
+  const status = chat.querySelector("[data-status]")!;
+  const input = chat.querySelector("input")!;
+  const submit = chat.querySelector(".ask button")!;
+  // Closer to the end than this, the visitor is reading along.
+  const NEAR_END_PX = 40;
+  const MEOW_MS = 1500;
+  let opener: HTMLElement = lulu;
+  // Set while lulu's settings load and once they have; a failure clears it, so the next opening or message tries again.
+  let settings: Promise<Settings> | undefined;
+  let isAnswering = false;
+  const memory = recall();
+  let exchanges: Exchange[] = memory.exchanges;
+
+  const template = (view: string) =>
+    chat.querySelector<HTMLTemplateElement>(`template[data-view=${view}]`)!
+      .content;
+  const copy = (view: string) =>
+    template(view).cloneNode(true) as DocumentFragment;
+
+  const scrollToEnd = () => {
+    log.scrollTop = log.scrollHeight;
+  };
+
+  // Changes the log and keeps its end in view, unless the visitor scrolled up to read.
+  const follow = (change: () => void) => {
+    const isAtEnd =
+      log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_END_PX;
+    change();
+    if (isAtEnd) scrollToEnd();
+  };
+
+  // On phones the text box would bring up the keyboard, over the questions, so it waits for a tap.
+  const focusChat = () => (phone.matches ? chat : input).focus();
+
+  const question = (text: string) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", () => {
+      if (isAnswering) return;
+      send(text);
+      // The greeting's questions are gone now, and focus with them.
+      focusChat();
+    });
+    item.append(button);
+    return item;
+  };
+
+  const loadSettings = async () => {
+    try {
+      const { fetchSettings } = await import("../lib/lulu");
+      const loaded = await fetchSettings();
+      const { questions, maxLength, siteKey } = loaded;
+      input.maxLength = maxLength;
+      log
+        .querySelector("[data-questions]")
+        ?.replaceChildren(...questions.map(question));
+      // Ready for the first message, which tries again if this fails.
+      if (siteKey) {
+        const { loadTurnstile } = await import("../lib/turnstile");
+        loadTurnstile().catch(() => {});
+      }
+      return loaded;
+    } catch (error) {
+      settings = undefined;
+      console.error("Couldn't load lulu's settings.", error);
+      throw error;
+    }
+  };
+
+  // Shows how an exchange ended, at the end of the log: in the bubble, unless Lulu is napping.
+  // Returns the words to announce.
+  const conclude = async (
+    { kind, text, questions }: Reply,
+    bubble: HTMLElement,
+  ) => {
+    // With no text there is nothing to load, so a failure shows even when the connection is gone.
+    const markdown = text ? await import("../lib/markdown") : undefined;
+    const isError = kind === "error";
+    const nap =
+      kind === "rate_limited" || kind === "resting" ? copy("nap") : undefined;
+    const said = nap?.querySelector("div") ?? bubble;
+    const broke = copy("broke");
+    const failure = broke.querySelector("p")!.textContent;
+    follow(() => {
+      log.querySelector("[data-waiting]")?.remove();
+      markdown?.render(text, said, isError);
+      // It can hold an apology that `text` leaves out.
+      if (nap || !text) bubble.remove();
+      if (nap) log.append(nap);
+      else if (text && !bubble.isConnected) log.append(bubble);
+      if (questions.length) {
+        const list = copy("questions").querySelector("ul")!;
+        list.append(...questions.map(question));
+        log.append(list);
+      }
+      if (isError) log.append(broke);
+    });
+    // Not textContent, which runs the lines of a list together.
+    return [text && said.innerText, isError && failure]
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const showQuestion = (text: string) => {
+    const asked = copy("question").querySelector("p")!;
+    asked.textContent = text;
+    log.append(asked);
+  };
+
+  const newBubble = () => copy("answer").querySelector("div")!;
+
+  // Shows the conversation an earlier page kept. No message can be sent until it is all there.
+  const restore = async () => {
+    isAnswering = true;
+    chat.dataset.talking = "";
+    try {
+      for (const exchange of exchanges) {
+        showQuestion(exchange.question);
+        await conclude(exchange, newBubble());
+      }
+    } catch (error) {
+      console.error("Couldn't show the earlier conversation.", error);
+    } finally {
+      isAnswering = false;
+      scrollToEnd();
+    }
+  };
+
+  // Fills the panel the first time it shows on this page, and gets lulu's settings unless they are here.
+  const fill = () => {
+    if (!log.hasChildNodes()) {
+      if (exchanges.length) restore();
+      else log.append(copy("greeting"));
+      // Fetched now: tangled Lulu has to show when the connection is gone.
+      for (const view of ["waiting", "nap", "broke"])
+        for (const picture of template(view).querySelectorAll("img"))
+          new Image().src = picture.getAttribute("src")!;
+    }
+    if (settings) return;
+    settings = loadSettings();
+    // Only the questions are missing, so the greeting stays; a message sent now tries again.
+    settings.catch(() => {});
+  };
+
+  let meowing: ReturnType<typeof setTimeout> | undefined;
+  const stopMeow = () => {
+    clearTimeout(meowing);
+    delete chat.dataset.meows;
+  };
+
+  // Shows where the open Chat is.
+  const meow = () => {
+    stopMeow();
+    // Lets the browser notice, so a second click shakes it again.
+    void chat.offsetWidth;
+    chat.dataset.meows = "";
+    meowing = setTimeout(stopMeow, MEOW_MS);
+    focusChat();
+  };
+
+  // Closing it later returns focus to `from`.
+  const open = (from: HTMLElement) => {
+    opener = from;
+    if (chat.open) return meow();
+    stopMeow();
+    chat.show();
+    focusChat();
+    fill();
+  };
+
+  // Gets lulu's reply to the last of the turns, handing over all of its text so far as it grows.
+  // Throws when anything on the way fails.
+  const answer = async (
+    turns: Turn[],
+    check: HTMLElement,
+    onText: (written: string) => void,
+  ): Promise<Reply> => {
+    const { siteKey } = await (settings ??= loadSettings());
+    const { ask } = await import("../lib/lulu");
+    let token: string | undefined;
+    if (siteKey) {
+      const { getToken } = await import("../lib/turnstile");
+      token = await getToken(siteKey, check, () => {
+        status.textContent = "Please complete the bot check.";
+        scrollToEnd();
+      });
+    }
+    let written = "";
+    const ending = await ask(turns, token, (piece) => {
+      written += piece;
+      onText(written);
+    });
+    if (ending.kind !== "error") return { ...ending, text: written };
+    // lulu's own apology is the last paragraph. The Chat has one too, and says it once.
+    const kept = written
+      .split(/\n\s*\n/)
+      .slice(0, -1)
+      .join("\n\n");
+    return { ...ending, text: kept.trim() && kept };
+  };
+
+  let isSaved = false;
+  const save = () => {
+    isSaved = remember({ isOpen: chat.open, exchanges });
+  };
+
+  const send = async (text: string) => {
+    if (isAnswering) return;
+    isAnswering = true;
+    submit.ariaDisabled = "true";
+    status.textContent = "";
+    // The first message takes the greeting's place.
+    if (!("talking" in chat.dataset)) log.replaceChildren();
+    chat.dataset.talking = "";
+    showQuestion(text);
+    const waiting = copy("waiting").querySelector("[data-waiting]")!;
+    log.append(waiting);
+    scrollToEnd();
+
+    const earlier = exchanges;
+    const bubble = newBubble();
+    const keep = (reply: Reply) => {
+      exchanges = [...earlier, { question: text, ...reply }];
+    };
+    // A failure until lulu finishes, which is also what the next page shows when the visitor leaves before that.
+    const keepUnfinished = (written: string) =>
+      keep({ kind: "error", text: written, questions: [] });
+    keepUnfinished("");
+    try {
+      const { render } = await import("../lib/markdown");
+      const check = waiting.querySelector<HTMLElement>("[data-check]")!;
+      keep(
+        await answer(turnsFor(earlier, text), check, (written) => {
+          keepUnfinished(written);
+          follow(() => {
+            if (waiting.isConnected) waiting.replaceWith(bubble);
+            render(written, bubble, true);
+          });
+        }),
+      );
+    } catch (error) {
+      console.error("lulu couldn't answer.", error);
+    }
+    try {
+      status.textContent = await conclude(exchanges.at(-1)!, bubble);
+    } finally {
+      isAnswering = false;
+      submit.ariaDisabled = "false";
+      save();
+    }
+  };
+
+  chat.querySelector("form")!.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || isAnswering) return;
+    input.value = "";
+    send(text);
+  });
+
+  lulu.addEventListener("click", () => open(lulu));
+  chat
+    .querySelector("[data-closes]")!
+    .addEventListener("click", () => chat.close());
+
+  // Escape first closes a dialog opened over it, such as Contact.
+  document.addEventListener("keydown", ({ key }) => {
+    if (key === "Escape" && chat.open && !document.querySelector(":modal"))
+      chat.close();
+  });
+
+  // Comes a little after closing, so it may be open again by now.
+  chat.addEventListener("close", () => {
+    if (chat.open) return;
+    // The visitor may have scrolled on from the card since.
+    opener.focus({ preventScroll: true });
+  });
+
+  lulu.hidden = false;
+
+  // Her Project card: the button on it, and the link over the rest of it.
+  for (const button of document.querySelectorAll<HTMLElement>(
+    "button[data-opens-chat]",
+  )) {
+    button.hidden = false;
+    button.addEventListener("click", () => open(button));
+    button
+      .closest("article")!
+      .querySelector<HTMLElement>("a[data-opens-chat]")!
+      .addEventListener("click", (event) => {
+        // They asked for the link itself, in a new tab or window.
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        open(button);
+      });
+  }
+
+  // Left open on the last page. On phones it would cover the page they asked for. Focus stays with the page.
+  if (memory.isOpen && !phone.matches) {
+    chat.setAttribute("open", "");
+    fill();
+  }
+
+  // Also mid-answer, so the next page has what had arrived.
+  addEventListener("pagehide", save);
+
+  // The browser can bring this page back as it was left. If the visitor chatted on another since, start from that.
+  addEventListener("pageshow", ({ persisted }) => {
+    const { isOpen, exchanges: latest } = recall();
+    const isCurrent =
+      isOpen === chat.open &&
+      JSON.stringify(latest) === JSON.stringify(exchanges);
+    if (!persisted || !isSaved || isCurrent) return;
+    removeEventListener("pagehide", save);
+    location.reload();
+  });
+</script>

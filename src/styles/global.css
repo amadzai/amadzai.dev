@@ -33,7 +33,7 @@
   --color-yellow-fill: #c99b2e;
 }
 
-/* Light by default, whatever the system setting. The theme toggle sets data-theme="dark" for night. */
+/* Light by default, whatever the system setting. The theme toggle, off the site for now, sets data-theme="dark" for night. */
 :root {
   color-scheme: light;
 }
