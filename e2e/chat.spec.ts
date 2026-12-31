@@ -9,8 +9,7 @@ const chat = (page: Page) =>
   page.getByRole("dialog", { name: "Chat with Lulu" });
 const message = (page: Page) =>
   chat(page).getByRole("textbox", { name: "Message" });
-const greeting = (page: Page) =>
-  chat(page).getByText("Hi, I'm Lulu, Amad's cat.");
+const greeting = (page: Page) => chat(page).getByText("Hi, I'm Lulu.");
 const failure = (page: Page) =>
   chat(page)
     .getByRole("log")
@@ -39,7 +38,7 @@ for (const path of ["/", "/projects"]) {
     await lulu(page).click();
 
     await expect(chat(page)).toContainText(
-      /Hi, I'm Lulu, Amad's cat\.\s*Ask me about him\./,
+      /Hi, I'm Lulu\.\s*Ask me about Amad\./,
     );
     await expect(chat(page).getByRole("listitem")).toHaveText([
       "What is Amad working on now?",
