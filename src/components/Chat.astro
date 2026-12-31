@@ -251,47 +251,48 @@ import cat from "../assets/lulu/wait-cat.webp";
     flex: none;
   }
 
-  /* The scrollbar is a skein of her red yarn, wound with cream like the ball she juggles, on a loose thread.
-     iPhones and iPads always draw their own. */
+  /* The scrollbar is Lulu, stretched as long as it needs to be, on a dotted line. She smiles when pointed at.
+     iPhones and iPads always draw their own. ?no-inline: the security policy blocks pictures inside the CSS. */
   .log::-webkit-scrollbar {
-    width: 20px;
+    width: 28px;
   }
 
-  /* Half circles that switch sides, so the thread waves. */
   .log::-webkit-scrollbar-track {
-    --thread: #0000 5px, var(--color-red-fill) 5.5px 7px, #0000 7.5px;
-    background:
-      radial-gradient(circle at 0 50%, var(--thread)) 10px 0 / 10px 24px
-        repeat-y,
-      radial-gradient(circle at 100% 50%, var(--thread)) 0 12px / 10px 24px
-        repeat-y;
+    background: radial-gradient(circle, var(--color-ink) 2px, #0000 2.6px) 50%
+      0 / 28px 14px repeat-y;
   }
 
+  /* Head and feet sit in the borders, her body between them. The smile waits under her face, already loaded. */
   .log::-webkit-scrollbar-thumb {
-    min-height: 44px;
-    border: 3px solid var(--color-paper);
-    border-radius: 10px;
-    background: repeating-linear-gradient(
-        -35deg,
-        var(--color-red-fill) 0 6px,
-        #f3e3c6 6px 8px
-      )
-      padding-box;
+    --head: 50% 0 / 26px 42px no-repeat border-box;
+    --face: url("../assets/lulu/scroll-head.svg?no-inline");
+    min-height: 80px;
+    border: solid #0000;
+    border-width: 27px 1px 25px;
+    background:
+      var(--face) var(--head),
+      url("../assets/lulu/scroll-head-smile.svg?no-inline") var(--head),
+      url("../assets/lulu/scroll-feet.svg?no-inline") 50% 100% / 26px 26px
+        no-repeat border-box,
+      linear-gradient(
+          90deg,
+          #0000 1px,
+          #f6e7cb 1px 3px,
+          #626e7e 3px 23px,
+          #f6e7cb 23px 25px,
+          #0000 25px
+        )
+        50% 0 / 26px 100% no-repeat padding-box;
   }
 
   .log::-webkit-scrollbar-thumb:hover {
-    background: repeating-linear-gradient(
-        35deg,
-        var(--color-red-fill) 0 6px,
-        #f3e3c6 6px 8px
-      )
-      padding-box;
+    --face: url("../assets/lulu/scroll-head-smile.svg?no-inline");
   }
 
-  /* Firefox only takes colours. Chrome would drop the yarn if it saw this. */
+  /* Firefox only takes colours. Chrome would drop Lulu if it saw this. */
   @supports not selector(::-webkit-scrollbar) {
     .log {
-      scrollbar-color: var(--color-red-fill) transparent;
+      scrollbar-color: #626e7e transparent;
     }
   }
 
