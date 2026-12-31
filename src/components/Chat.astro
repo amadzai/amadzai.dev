@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import LuluEyes from "./LuluEyes.astro";
 import broke from "../assets/lulu/broke.webp";
 import icon from "../assets/lulu/icon.webp";
 import nap from "../assets/lulu/nap.webp";
@@ -26,6 +27,7 @@ import cat from "../assets/lulu/wait-cat.webp";
     loading="eager"
     class="size-full"
   />
+  <LuluEyes />
 </button>
 
 {/* tabindex -1: on phones the panel itself takes focus on open (see the script), not the text box. */}
@@ -117,6 +119,17 @@ import cat from "../assets/lulu/wait-cat.webp";
   /* The open Chat takes her place; its X brings her back. */
   #chat-button:has(+ dialog[open]) {
     visibility: hidden;
+  }
+
+  /* She straightens her head, as she looks at whoever points at her. */
+  #chat-button {
+    transition: rotate 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    #chat-button:is(:hover, :focus-visible) {
+      rotate: 8deg;
+    }
   }
 
   dialog {

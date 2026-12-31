@@ -1,0 +1,105 @@
+---
+// Lulu's eyes, drawn exactly over the ones in her picture, so her pupils can move. They follow the cursor, and look
+// straight at a visitor who points at her. Until a mouse moves, on phones for good, she looks as she is drawn.
+// The measures are in the picture's own 480px square.
+const eyes = [
+  {
+    id: "lulu-eye-left",
+    shape:
+      "M195 273.5C199 248 218 230 240 230C264 230 282 248 287 271.5C276 288 257 299 236 299C217 299 203 287 195 273.5Z",
+    middle: "241 264.5",
+    // How far the pupil may go from the middle, sideways and up or down.
+    reach: "--reach-x: 18px; --reach-y: 11px",
+  },
+  {
+    id: "lulu-eye-right",
+    shape:
+      "M332 251C318 242 308 226 308 208C308 187 322 172 340 172C361 172 375.5 189 375.5 209C375.5 231 356 247 332 251Z",
+    middle: "341.75 211.5",
+    reach: "--reach-x: 11px; --reach-y: 17px",
+  },
+];
+---
+
+<svg
+  viewBox="0 0 480 480"
+  aria-hidden="true"
+  data-eyes
+  class="eyes pointer-events-none absolute inset-0 size-full"
+>
+  {eyes.map(({ id, shape, middle, reach }) => (
+    <g style={reach}>
+      <clipPath id={id}>
+        <path d={shape} />
+      </clipPath>
+      <path d={shape} fill="#adbd2f" />
+      <g clip-path={`url(#${id})`}>
+        <g data-pupil class="pupil">
+          <g transform={`translate(${middle})`}>
+            <circle r="21" fill="#1b1916" />
+            <circle cx="-1" cy="-10" r="8" fill="#f6e7cb" />
+          </g>
+        </g>
+      </g>
+      <path d={shape} fill="none" stroke="#1b1916" stroke-width="6.5" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  /* From -1 to 1. These are the look she is drawn with, up and to the right. */
+  .eyes {
+    --look-x: 0.95;
+    --look-y: -0.92;
+  }
+
+  .pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+    translate: calc(var(--look-x) * var(--reach-x))
+      calc(var(--look-y) * var(--reach-y));
+    transition:
+      translate 0.15s ease-out,
+      scale 0.15s;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(button:is(:hover, :focus-visible)) > .eyes {
+      /* Over what the script sets. */
+      --look-x: 0 !important;
+      --look-y: 0 !important;
+    }
+
+    :global(button:is(:hover, :focus-visible)) .pupil {
+      scale: 1.12;
+    }
+  }
+</style>
+
+<script>
+  const eyes = document.querySelector<SVGElement>("[data-eyes]")!;
+  const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  // Closer than this, her eyes turn only part of the way.
+  const FULL_TURN_PX = 160;
+
+  const lookAhead = () => {
+    eyes.style.removeProperty("--look-x");
+    eyes.style.removeProperty("--look-y");
+  };
+
+  document.addEventListener(
+    "pointermove",
+    ({ pointerType, clientX, clientY }) => {
+      if (pointerType !== "mouse" || stillness.matches) return;
+      const { x, y, width, height } = eyes.getBoundingClientRect();
+      const across = clientX - (x + width / 2);
+      const down = clientY - (y + height / 2);
+      const distance = Math.max(Math.hypot(across, down), FULL_TURN_PX);
+      eyes.style.setProperty("--look-x", String(across / distance));
+      eyes.style.setProperty("--look-y", String(down / distance));
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener("pointerleave", lookAhead);
+  stillness.addEventListener("change", lookAhead);
+</script>
