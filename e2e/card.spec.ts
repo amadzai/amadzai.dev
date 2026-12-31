@@ -122,7 +122,8 @@ test("a meow doesn't outlast the panel", async ({ page }) => {
   await page.keyboard.press("Escape");
   await clickCover(page);
   await expect(chat(page)).toBeVisible();
-  await expect(meow(page)).toBeHidden({ timeout: 1 });
+  // Checked once: waiting would let it time out by itself.
+  expect(await meow(page).isHidden()).toBe(true);
 });
 
 test("with reduced motion, shows the meow without shaking", async ({

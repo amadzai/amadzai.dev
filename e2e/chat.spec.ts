@@ -170,7 +170,11 @@ test("on a computer, takes the place of Lulu's button and leaves the page usable
   expect(bottom).toBeLessThan(button.y + button.height);
 
   // The page behind still answers.
-  await page.getByRole("button", { name: "Dark mode" }).click();
+  await page
+    .getByRole("navigation", { name: "Contact" })
+    .getByRole("button", { name: "Contact" })
+    .click();
+  await page.keyboard.press("Escape");
   await expect(chat(page)).toBeVisible();
 
   await chat(page).getByRole("button", { name: "Close" }).click();
@@ -296,17 +300,13 @@ test("shows no outline on the text box, but keeps one on buttons for keyboard us
 });
 
 for (const width of [320, 375, 768, 1024, 1440]) {
-  test(`keeps Lulu clear of the theme toggle and the footer at ${width}px`, async ({
-    page,
-  }) => {
+  test(`keeps Lulu clear of the footer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 
     const button = await box(lulu(page));
-    const toggle = await box(page.getByRole("button", { name: "Dark mode" }));
     const footer = await box(page.locator("footer"));
-    expect(button.x).toBeGreaterThan(toggle.x + toggle.width);
     expect(button.y).toBeGreaterThan(footer.y + footer.height);
     expect(button.x + button.width).toBeLessThanOrEqual(width);
 

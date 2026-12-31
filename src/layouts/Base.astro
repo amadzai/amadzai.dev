@@ -4,7 +4,6 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 import Chat from "../components/Chat.astro";
 import Footer from "../components/Footer.astro";
-import ThemeToggle from "../components/ThemeToggle.astro";
 import Mark from "../assets/mark.svg";
 import { site } from "../data/site";
 
@@ -33,8 +32,6 @@ const person = {
   ],
 };
 
-// Runs in the head, before anything paints, so a saved dark theme never flashes light first.
-const savedThemeScript = `try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}`;
 // Holds the page's entrance animation while the tab is in the background, so it plays when the visitor sees it.
 const waitForVisibleTabScript = `
 if (document.hidden) {
@@ -42,18 +39,15 @@ if (document.hidden) {
   root.classList.add("entrance-wait");
   document.addEventListener("visibilitychange", () => root.classList.remove("entrance-wait"), { once: true });
 }`;
-// The Content Security Policy needs these inline scripts' hashes. (No Astro.csp in dev.)
-for (const script of [savedThemeScript, waitForVisibleTabScript]) {
-  Astro.csp?.insertScriptHash(
-    `sha256-${createHash("sha256").update(script).digest("base64")}`,
-  );
-}
+// The Content Security Policy needs this inline script's hash. (No Astro.csp in dev.)
+Astro.csp?.insertScriptHash(
+  `sha256-${createHash("sha256").update(waitForVisibleTabScript).digest("base64")}`,
+);
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script is:inline set:html={savedThemeScript} />
     <script is:inline set:html={waitForVisibleTabScript} />
     {/* cover: the paper runs under a landscape iPhone's notch sides instead of Safari's white strips; the body pads past the notch. */}
     <meta
@@ -109,7 +103,6 @@ for (const script of [savedThemeScript, waitForVisibleTabScript]) {
       <slot />
       <Footer />
     </div>
-    <ThemeToggle />
     <Chat />
     <script>
       // iOS Safari applies :active only under a touch listener; the press buttons use it on touch screens.

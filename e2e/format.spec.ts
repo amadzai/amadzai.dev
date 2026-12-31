@@ -62,14 +62,14 @@ for (const theme of ["light", "dark"])
   test(`links and code in an answer read at 4.5:1 or more, ${theme}`, async ({
     page,
   }) => {
-    await page.addInitScript(
-      (theme) => localStorage.setItem("theme", theme),
-      theme,
-    );
     await fakeReplies(page, {
       body: reply("[Book a call](https://cal.com/amadzai) with `code`"),
     });
     await ask(page);
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      theme,
+    );
     const link = log(page).getByRole("link");
     await expect(link).toHaveCSS("text-decoration-line", "underline");
     const paper = await page

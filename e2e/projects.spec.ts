@@ -36,8 +36,10 @@ for (const theme of ["light", "dark"]) {
     page,
   }) => {
     await page.goto("/");
-    if (theme === "dark")
-      await page.getByRole("button", { name: "Dark mode" }).click();
+    await page.evaluate(
+      (theme) => (document.documentElement.dataset.theme = theme),
+      theme,
+    );
     const pills = await cards(page)
       .getByRole("listitem")
       .evaluateAll((all) =>

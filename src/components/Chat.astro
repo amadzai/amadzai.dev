@@ -663,6 +663,7 @@ import cat from "../assets/lulu/wait-cat.webp";
   const open = (from: HTMLElement) => {
     opener = from;
     if (chat.open) return meow();
+    stopMeow();
     present();
     fill();
   };
@@ -770,7 +771,6 @@ import cat from "../assets/lulu/wait-cat.webp";
 
   // Runs after any way of closing. When only switching between panel and modal, it is open again by now.
   chat.addEventListener("close", () => {
-    stopMeow();
     if (chat.open) return;
     // The visitor may have scrolled on from the card since.
     opener.focus({ preventScroll: true });
